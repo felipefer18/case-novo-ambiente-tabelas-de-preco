@@ -82,4 +82,4 @@ def test_fila_de_revisao_enxuta(tabela):
     casos = casos_de_revisao(tabela)
     assert len(casos) == 6
     assert sum(c.severidade == ALTA for c in casos) == 1
-    assert sum(it.status == OK and not it.revisar for it in tabela.itens) >= 80
+    assert sum(it.status == OK and not it.revisar for it in tabela.itens) >= 90

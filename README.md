@@ -15,9 +15,11 @@ Este protótipo lê o PDF, monta uma planilha com **produto, variação e preço
 | | |
 |---|---|
 | Linhas extraídas (produto × variação) | **104** (24 códigos, 5 páginas, nenhum código perdido) |
-| Aprovadas automaticamente | **81%** (84 linhas) |
+| Aprovadas automaticamente | **90%** (94 linhas) |
 | Fila de conferência humana | **6 casos** (1 bloqueante) |
 | Correções do fornecedor aplicadas | 3 |
+
+Apresentação: [`docs/Apresentacao_Case_Novo_Ambiente.pptx`](docs/Apresentacao_Case_Novo_Ambiente.pptx) (gerada por `docs/gerar_apresentacao.js`)
 
 Planilha gerada: [`saida/tabela_precos_oficina_modelo_moveis_n27.xlsx`](saida/tabela_precos_oficina_modelo_moveis_n27.xlsx)
 
