@@ -19,7 +19,7 @@ Este protótipo lê o PDF, monta uma planilha com **produto, variação e preço
 | Fila de conferência humana | **6 casos** (1 bloqueante) |
 | Correções do fornecedor aplicadas | 3 |
 
-**Plataforma online:** _link da Vercel_ (abra e clique em "Usar o PDF do case")
+**Plataforma online:** https://case-novo-ambiente.vercel.app (abra e clique em "Testar com o PDF do case", ou envie outro PDF)
 
 ![Painel e fila de revisão com o caso JAT-02](docs/img/03_resultado.png)
 

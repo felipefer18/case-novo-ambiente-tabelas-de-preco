@@ -4,6 +4,5 @@
       "maxDuration": 60,
       "includeFiles": "{extrator/**,entrada/**}"
     }
-  },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+  }
 }
