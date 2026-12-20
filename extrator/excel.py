@@ -63,6 +63,13 @@ def gerar_planilha(tabela: Tabela, caminho: str | None = None) -> bytes:
     return dados
 
 
+def _status(it) -> str:
+    """Quem importa filtrando Status = OK não pode cadastrar um preço que a revisão ainda bloqueia."""
+    if it.status == OK and any(a.severidade == ALTA for a in it.alertas):
+        return "Bloqueado"
+    return it.status
+
+
 def _motivo(it) -> str:
     return " | ".join(a.mensagem for a in it.alertas if a.severidade in (ALTA, MEDIA))
 
@@ -82,7 +89,7 @@ def _aba_precos(ws, tabela: Tabela) -> None:
     _cabecalho(ws, colunas)
     for r, it in enumerate(tabela.itens, start=2):
         valores = [
-            it.codigo, it.produto, it.variacao, it.preco, it.status, "Sim" if it.revisar else "Não",
+            it.codigo, it.produto, it.variacao, it.preco, _status(it), "Sim" if it.revisar else "Não",
             _motivo(it), it.categoria, it.configuracao, it.revestimento, it.medidas,
             f'=IF(ISNUMBER(D{r}),ROUND(D{r}*{1 + ipi},2),"")', it.preco_promocional, it.promocao_ate,
             it.disponivel_ate, it.preco_impresso, it.confianca, it.pagina, it.metodo, it.descricao,

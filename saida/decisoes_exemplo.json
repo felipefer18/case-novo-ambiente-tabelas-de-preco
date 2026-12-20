@@ -1,0 +1,8 @@
+[
+  {"caso": 1, "decisao": "Corrigir valor", "valor": 13890, "responsavel": "Felipe (assumindo que o fornecedor confirmou)"},
+  {"caso": 2, "decisao": "Pedir ao fornecedor", "responsavel": "Felipe"},
+  {"caso": 3, "decisao": "Pedir ao fornecedor", "responsavel": "Felipe"},
+  {"caso": 4, "decisao": "Aprovar como lido", "responsavel": "Felipe", "nome_produto": "Mesa de centro Calcário"},
+  {"caso": 5, "decisao": "Aprovar como lido", "responsavel": "Felipe", "nome_produto": "Poltrona Jucará"},
+  {"caso": 6, "decisao": "Aprovar como lido", "responsavel": "Felipe"}
+]

@@ -11,6 +11,7 @@ from .modelos import Tabela
 from .validacao import validar, comparar_extracoes
 
 MODOS = ("auto", "regras", "ia", "hibrido")
+RE_VALOR_EM_REAIS = re.compile(r"\d{1,3}(?:\.\d{3})*,\d{2}")
 
 
 def ia_disponivel() -> bool:
@@ -45,7 +46,10 @@ def processar(caminho_pdf: str, modo: str = "auto", progresso=print) -> Tabela:
     itens_regras, correcoes = [], []
     if True:  # as regras sempre rodam: custo zero, e servem de reserva se a IA falhar
         contexto: dict = {}
-        for p in paginas[1:]:
+        # sem o índice "Nesta tabela" a primeira página não é uma capa conhecida: ela também pode ter preços
+        paginas_de_dados = paginas[1:] if indice else paginas
+        sem_leitura: list[tuple[int, int]] = []
+        for p in paginas_de_dados:
             categoria = indice.get(p.numero) or regras.titulo_pagina(p) or "Sem categoria"
             achados = regras.ler_tabelas_em_grade(p, categoria, contexto)
             if not achados:
@@ -56,6 +60,9 @@ def processar(caminho_pdf: str, modo: str = "auto", progresso=print) -> Tabela:
                 correcoes += corr
             itens_regras += achados
             tabela.registrar("Regras", f"Página {p.numero} ({categoria}): {len(achados)} linhas.")
+            valores = len(RE_VALOR_EM_REAIS.findall(p.texto))
+            if not achados and valores >= 4:
+                sem_leitura.append((p.numero, valores))
         progresso(f"Leitura por regras: {len(itens_regras)} linhas.")
 
     if modo in ("ia", "hibrido"):
@@ -88,11 +95,31 @@ def processar(caminho_pdf: str, modo: str = "auto", progresso=print) -> Tabela:
 
     tabela.erratas = regras.interpretar_correcoes(correcoes)
     faltando = validar(tabela)
+    avisar_do_documento(tabela, paginas_sem_linhas(sem_leitura, tabela))
     # ordem do documento: página, depois a ordem em que os leitores encontraram (ordenação estável)
     tabela.itens.sort(key=lambda it: it.pagina)
     progresso(f"Validação concluída: {sum(it.revisar for it in tabela.itens)} linhas para revisar"
               + (f"; códigos não extraídos: {', '.join(faltando)}" if faltando else "."))
     return tabela
+
+
+def paginas_sem_linhas(sem_leitura: list[tuple[int, int]], tabela: Tabela) -> list[tuple[int, int]]:
+    """Páginas com valores em R$ mas sem nenhuma linha lida (a leitura por IA, quando houve, já preencheu a tabela)."""
+    return [(n, v) for n, v in sem_leitura if not any(it.pagina == n for it in tabela.itens)]
+
+
+def avisar_do_documento(tabela: Tabela, paginas_sem_leitura: list[tuple[int, int]]) -> None:
+    """Avisos do documento inteiro: o que a máquina NÃO conseguiu ler também precisa aparecer, nunca falhar em silêncio."""
+    if not tabela.itens:
+        tabela.registrar("Aviso", "Nenhuma linha de preço foi lida deste PDF: o layout não é um dos que as regras conhecem. "
+                                  "Nada foi extraído e nada deve ser considerado conferido. Rode o modo com IA ou digite à mão.")
+        return
+    for numero, valores in paginas_sem_leitura:
+        tabela.registrar("Aviso", f"A página {numero} tem {valores} valores em R$, mas nenhuma linha foi lida dela. Confira no PDF.")
+    faltam = [nome for nome, v in (("fornecedor", tabela.fornecedor), ("número da tabela", tabela.numero),
+                                   ("vigência", tabela.vigencia)) if not v]
+    if faltam:
+        tabela.registrar("Aviso", "Não encontrei " + ", ".join(faltam) + " no PDF: confira antes de importar.")
 
 
 def _ordem_codigo(c: str):

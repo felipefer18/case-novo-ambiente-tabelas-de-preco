@@ -395,6 +395,7 @@ function montarResultado() {
   av.hidden = !(d.avisos || []).length;
   av.innerHTML = (d.avisos || []).map((a) => `<p>${esc(a)}</p>`).join("");
   estado.inicioFila = Date.now();
+  $("#btnBaixar").hidden = !d.itens.length;
   mostrarTela("telaResultado");
   mostrarAba("fila");
   montarPainel();
@@ -480,7 +481,9 @@ function atualizarKpis() {
   const ativos = itens().filter((it) => !it.excluido);
   const total = ativos.length;
   const auto = ativos.filter((it) => !it.revisar).length;
-  const feitos = ativos.filter((it) => it.revisar && itemFeito(it)).length;
+  // "pedir ao fornecedor" fecha o caso da fila, mas o preço continua sem resposta: não conta como conferido
+  const aguardandoItem = (it) => d.casos.some((c) => c.itens.includes(it.id) && estado.decisoes[c.id]?.decisao === "Pedir ao fornecedor");
+  const feitos = ativos.filter((it) => it.revisar && itemFeito(it) && !aguardandoItem(it)).length;
   const rev = total - auto - feitos;
   const abertos = d.casos.filter((c) => !casoDecidido(c));
   const altas = abertos.filter((c) => c.severidade === ALTA).length;
@@ -506,6 +509,7 @@ function atualizarKpis() {
   nAb.closest(".pn").classList.toggle("ok", !abertos.length);
   $("#pnFilaRot").innerHTML = abertos.length
     ? `casos esperando você${altas ? ` · <b>${altas}</b> bloqueia o cadastro` : ""}`
+    : !estado.dados.itens.length ? "nada lido: sem linhas para conferir"
     : `fila zerada${aguardando ? ` · <b>${aguardando}</b> aguardando o fornecedor` : ": planilha liberada"}`;
   $$("#quadros .quadro").forEach((q) => {
     const dec = estado.decisoes[+q.dataset.caso];
@@ -729,6 +733,12 @@ function mostrarFim(comemorar = false) {
   void det.offsetWidth;
   det.classList.add("entrando");
   const n = estado.dados.casos.length;
+  if (!estado.dados.itens.length) {  // nada foi lido: nunca mostrar "fila zerada, planilha pronta"
+    det.innerHTML = `<div class="fim fim-vazio"><h3>Nada foi lido deste PDF.</h3>
+      <p>Não há linhas para conferir, e isso não quer dizer que a tabela esteja certa: o layout não é um dos que as regras conhecem.
+      Rode o modo com IA (localmente, com a chave da API) ou digite à mão.</p></div>`;
+    return;
+  }
   const seg = Math.round((Date.now() - estado.inicioFila) / 1000);
   const aguardo = estado.dados.casos.filter((c) => estado.decisoes[c.id]?.decisao === "Pedir ao fornecedor").length;
   const tempo = seg >= 60 ? `${Math.floor(seg / 60)} min ${seg % 60} s` : `${seg} s`;

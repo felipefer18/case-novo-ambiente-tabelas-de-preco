@@ -134,10 +134,12 @@ function montar() {
   txt(s, "Da tabela em PDF\nao preço no sistema", { x: M, y: 2.0, w: 6.8, h: 2.3, fontSize: 50, color: C.background1, fontFace: "Arial", objectName: "a1 titulo" });
   ret(s, M, 4.5, 0.9, 0.06, HEX.accent1, "a2 traço");
   txt(s, "A IA lê, as regras conferem, a pessoa decide só as exceções.", { x: M, y: 4.75, w: 6.2, h: 0.9, fontSize: 20, color: C.accent4, italic: true, objectName: "a2 frase" });
-  txt(s, "Felipe  ·  Novo Ambiente  ·  dezembro de 2026", { x: M, y: 6.55, w: 6, h: 0.35, fontSize: 12, color: C.accent4, objectName: "a3 autor" });
+  txt(s, "Felipe  ·  case para a Novo Ambiente  ·  dezembro de 2026", { x: M, y: 6.55, w: 6, h: 0.35, fontSize: 12, color: C.accent4, objectName: "a3 autor" });
   s.addNotes("Abertura (30 s). O e-mail pediu três coisas: como eu faria o discovery, o desenho da solução mostrando onde entra a IA " +
     "e onde entra a conferência humana, e um protótipo que lê o PDF e gera a planilha. Vou mostrar as três, e o protótipo está " +
-    "publicado: dá para testar pelo link no fim. A ideia cabe numa frase: a IA lê, as regras conferem, a pessoa decide só as exceções.");
+    "publicado: dá para testar pelo link no fim. A ideia cabe numa frase: a IA lê, as regras conferem, a pessoa decide só as exceções. " +
+    "ROTEIRO: cerca de 13 minutos de fala, sobram uns 7 para perguntas. Comece pelo risco: o preço da tabela é custo, e um zero a menos " +
+    "vira preço de venda errado na loja e no site.");
 
   // ============================================================ 2. resumo
   s = conteudo("RESUMO", "De 104 linhas digitadas à mão para 6 casos decididos", "Abertura");
@@ -169,7 +171,7 @@ function montar() {
     }
     txt(s, d, { x: x + 0.3, y: 5.5, w: 2.3, h: 1.05, fontSize: 14, color: i === 3 ? C.accent4 : C.text2, objectName: `a${g} card d${i}` });
   });
-  s.addNotes("Resumo (2 min). Em cima, o processo de hoje: alguém recebe o PDF, interpreta grades, erratas e promoções, digita linha " +
+  s.addNotes("Resumo (1 min). Em cima, o processo de hoje: alguém recebe o PDF, interpreta grades, erratas e promoções, digita linha " +
     "a linha, confere no olho e cadastra. O preço da tabela é custo: vira markup e preço de venda na loja e no e-commerce, então " +
     "o risco maior não é o tempo, é o erro silencioso. Embaixo, o protótipo com o PDF do case: 104 linhas, 90% aprovadas pelas " +
     "regras, 6 casos para uma pessoa. O número que eu mais gosto é o zero: nenhum preço muda sem uma regra explícita ou uma " +
@@ -199,7 +201,7 @@ function montar() {
     txt(s, t, { x: x + 1.2, y: y + 0.3, w: 2.5, h: 0.72, fontSize: 16, bold: true, color: C.text1, valign: "middle", objectName: `a${i + 1} p${i} t` });
     txt(s, d, { x: x + 0.3, y: y + 1.17, w: 3.3, h: 1.0, fontSize: 14, color: C.text2, objectName: `a${i + 1} p${i} d` });
   });
-  s.addNotes("Quem entrevistar (2 min). Começo pela pessoa que digita, sentado ao lado, vendo o processo real: o que as pessoas " +
+  s.addNotes("Quem entrevistar (1 min). Começo pela pessoa que digita, sentado ao lado, vendo o processo real: o que as pessoas " +
     "contam e o que fazem costuma ser diferente. Depois quem decide com o preço (compras e precificação) e quem recebe o " +
     "resultado (cadastro e loja). O financeiro entra porque a tabela não traz só preço: traz IPI, frete e condições.");
 
@@ -228,7 +230,7 @@ function montar() {
     { text: "Juntar 1 PDF de cada fornecedor para mapear layouts", options: { bullet: true } },
   ], { x: 9.3, y: 3.5, w: 3.2, h: 2.2, fontSize: 14, color: C.accent4, paraSpaceAfter: 8, objectName: "a6 coleta l" });
   txt(s, "Sem linha de base, não dá para provar o ganho do piloto.", { x: 9.3, y: 5.75, w: 3.2, h: 0.8, fontSize: 14, italic: true, color: C.background1, objectName: "a7 coleta f" });
-  s.addNotes("O que medir (2 min). Cinco dimensões. A mais importante é qualidade: erros por 100 linhas e, principalmente, os que só " +
+  s.addNotes("O que medir (1 min). Cinco dimensões. A mais importante é qualidade: erros por 100 linhas e, principalmente, os que só " +
     "aparecem depois do cadastro, porque esses custam dinheiro. A coleta é barata: duas semanas de registro e uma amostra " +
     "reconferida. Esses números viram a meta do piloto.");
 
@@ -254,10 +256,10 @@ function montar() {
     txt(s, t, { x, y: y + ch + 0.12, w: cw, h: 0.35, fontSize: 15, bold: true, color: i === 0 ? C.accent1 : C.text1, objectName: `a${i + 1} r${i} t` });
     txt(s, d, { x, y: y + ch + 0.47, w: cw, h: 0.4, fontSize: 13, color: C.text2, objectName: `a${i + 1} r${i} d` });
   });
-  s.addNotes("O que o PDF ensina (2 min). Tratei o PDF como parte do discovery. Ele tem pelo menos oito armadilhas, e cada uma é " +
+  s.addNotes("O que o PDF ensina (1,5 min). Tratei o PDF como parte do discovery. Ele tem dez armadilhas, seis aqui, e cada uma é " +
     "um tipo de erro que acontece com tabela real. Uma extração ingênua cadastraria R$ 1.389, ignoraria a errata que está no fim " +
     "do documento e trataria “sob consulta” como vazio. Fora essas seis, ainda tem o traço em Grade 4, a variação composta " +
-    "(madeira × tecido) e um item que sai de linha. Cada uma virou uma regra e um teste automatizado no protótipo.");
+    "(madeira × tecido), um item que sai de linha e a tabela que continua na página seguinte. Cada uma virou uma regra e um teste automatizado.");
 
   // ============================================================ 7. divisória solução
   pres.addSection({ title: "Solução" });
@@ -273,7 +275,7 @@ function montar() {
   const nos = [
     ["FaFilePdf", "PDF do fornecedor", "e-mail ou upload", HEX.lt2, HEX.dk1, C.text1],
     ["FaMagnifyingGlass", "Leitura", "texto do PDF + OCR na página escaneada", HEX.lt2, HEX.dk1, C.text1],
-    ["FaWandMagicSparkles", "IA (Claude)", "lê qualquer layout, devolve JSON fixo", HEX.accent1, HEX.lt1, C.background1],
+    ["FaWandMagicSparkles", "IA (Claude)", "lê layouts novos, devolve JSON fixo", HEX.accent1, HEX.lt1, C.background1],
     ["FaListCheck", "Regras", "errata, escada, faixa, duplicados", HEX.dk1, HEX.lt1, C.background1],
     ["FaTableCells", "Planilha / ERP", "o aprovado segue direto", HEX.lt2, HEX.dk1, C.text1],
   ];
@@ -294,16 +296,17 @@ function montar() {
   seta(s, 11.55, 5.08, 11.55, 4.45, HEX.dk1, "a7 seta sobe", 2);
   txt(s, "Dupla leitura: onde IA e regras concordam, a confiança sobe; onde discordam, vira caso na fila.",
     { x: M, y: 5.45, w: 6.7, h: 0.9, fontSize: 15, italic: true, color: C.text2, objectName: "a7 dupla" });
-  s.addNotes("Desenho (2,5 min). Em cima a máquina, embaixo a pessoa. A IA entra num ponto só: ler o documento, porque é ali que " +
+  s.addNotes("Desenho (1,5 min, junto com o próximo slide). Em cima a máquina, embaixo a pessoa. A IA entra num ponto só: ler o documento, porque é ali que " +
     "a variedade de layouts derruba qualquer regra fixa. Ela devolve um JSON num formato fixo e não corrige nada. Quem confere são " +
     "regras explícitas e auditáveis. O que as regras não aprovam vai para a fila da pessoa, com motivo e o trecho do PDF. Quando " +
     "tenho as duas leituras, comparo: concordância aumenta a confiança, divergência vira caso. Sem chave de API o protótipo " +
-    "roda só com regras e OCR, de graça.");
+    "roda só com regras e OCR, de graça. HONESTIDADE: a versão publicada roda sem chave; a leitura pela IA está implementada " +
+    "no modo híbrido, mas ainda não medi quanto ela acerta, quanto demora e quanto custa. Essa medição é um dos primeiros passos do piloto.");
 
   // ============================================================ 9. IA x regras x pessoa
   s = conteudo("02 · DESENHO DA SOLUÇÃO", "Onde entra a IA, onde entram as regras e onde entra a pessoa", "Solução");
   const colunas = [
-    ["FaWandMagicSparkles", "IA", HEX.accent1, ["Ler tabelas de qualquer layout", "Ler página escaneada", "Repetir o nome do produto nas linhas", "Separar errata, promoção e “sob consulta”"]],
+    ["FaWandMagicSparkles", "IA", HEX.accent1, ["Ler tabelas de layout novo", "Ler página escaneada", "Repetir o nome do produto nas linhas", "Separar errata, promoção e “sob consulta”"]],
     ["FaScaleBalanced", "Regras", HEX.dk1, ["Aplicar errata e guardar o valor original", "Checar a escada Grade 1 → Couro", "Garantir que todo código do PDF virou linha", "Recusar zero, duplicado e preço fora da faixa"]],
     ["FaUserCheck", "Pessoa", HEX.dk2, ["Decidir os casos Alta (bloqueiam o cadastro)", "Conferir OCR e “sob consulta”", "Falar com o fornecedor quando precisa", "Aprovar o fornecedor novo na 1ª vez"]],
   ];
@@ -321,7 +324,7 @@ function montar() {
     { text: "Regra de ouro: ", options: { bold: true, color: "FF5A5C" } },
     { text: "a IA copia o que está impresso e nunca “conserta” um preço. Se ela errar, o erro aparece na fila em vez de entrar no sistema.", options: { color: HEX.lt1 } },
   ], { x: M + 0.3, y: 6.0, w: W - 2 * M - 0.6, h: 0.78, fontSize: 15, valign: "middle", objectName: "a4 regra" });
-  s.addNotes("IA, regras e pessoa (2 min). A IA faz o que regra fixa não faz bem: entender layout novo e imagem. As regras fazem o " +
+  s.addNotes("IA, regras e pessoa (1 min; o slide anterior já disse quase tudo, aqui só aponte quem faz o quê). A IA faz o que regra fixa não faz bem: entender layout novo e imagem. As regras fazem o " +
     "que precisa ser auditável e repetível. A pessoa fica com o julgamento: o que bloqueia e o que exige falar com o fornecedor. " +
     "A regra de ouro é o que dá segurança para escalar para dezenas de fornecedores.");
 
@@ -352,10 +355,13 @@ function montar() {
   s.addMedia({ type: "video", path: path.join(D, "demo_plataforma.mp4"), cover: "data:image/png;base64," + fs.readFileSync(IMG("02_leitura.png")).toString("base64"),
     x: vx, y: vy, w: vw, h: vh, objectName: "video demo" });
   txt(s, "vídeo gravado da plataforma publicada; a demo também pode ser feita ao vivo pelo link", { x: vx, y: vy + vh + 0.6, w: vw, h: 0.3, fontSize: 11, italic: true, color: C.accent3, align: "center" });
-  s.addNotes("Demo (3 min). Se a internet ajudar, faço ao vivo no link publicado; se não, este vídeo mostra o mesmo fluxo com o " +
-    "PDF do case: os valores saindo do PDF e entrando na planilha, a página escaneada indo para o OCR, o painel e a fila. Faço o " +
-    "tour guiado, corrijo o JAT-02 com a sugestão (a barra sobe no lugar), peço cotação nos dois “sob consulta” e aprovo os três " +
-    "casos de OCR. A fila zera, e no Documento dá para arrastar e comparar o PDF com o que a máquina entendeu.");
+  s.addNotes("Demo (3 min). Abra a plataforma antes, já com o PDF do case carregado. Se a internet ajudar, faço ao vivo no link publicado; se não, este vídeo mostra o mesmo fluxo com o " +
+    "PDF do case: os valores saindo do PDF e entrando na planilha, a página escaneada indo para o OCR, o painel e a fila. Na reunião " +
+    "não faço o tour guiado (custa 30 s). No JAT-02 eu digo: suponha que liguei e o fornecedor confirmou 13.890; corrijo com a tecla C " +
+    "e a barra sobe no lugar. Na vida real seria a tecla F, pedir ao fornecedor. Peço cotação nos dois “sob consulta” e aprovo os três " +
+    "casos de OCR. No Documento, arrasto a barra para comparar o PDF com o que a máquina entendeu. " +
+    "SE PERGUNTAREM sobre o OCR: na versão publicada ele vem de um cache feito localmente, porque a Vercel não roda o OCR; por isso aqui a leitura é mais rápida. " +
+    "NÃO suba um PDF desconhecido ao vivo: se o layout for novo, a plataforma avisa que nada foi lido, e isso é o comportamento certo, mas vale ensaiar.");
 
   // ============================================================ 11. a tela anotada
   s = conteudo("03 · PROTÓTIPO", "A tela do conferente mostra o problema no lugar exato do PDF", "Protótipo");
@@ -376,7 +382,7 @@ function montar() {
     txt(s, t, { x: 10.25, y: y - 0.04, w: 2.5, h: 0.38, fontSize: 15, bold: true, color: C.text1, objectName: `a${i + 2} leg${i} t` });
     txt(s, d, { x: 10.25, y: y + 0.32, w: 2.5, h: 0.62, fontSize: 12, color: C.text2, objectName: `a${i + 2} leg${i} d` });
   });
-  s.addNotes("A fila (2 min). Esta é a tela que substitui a conferência linha a linha. À esquerda os casos, o bloqueante primeiro. " +
+  s.addNotes("A fila (1 min). Esta é a tela que substitui a conferência linha a linha. À esquerda os casos, o bloqueante primeiro. " +
     "No caso aberto: o motivo em português, a sugestão, e o PDF original com zoom direto na célula. Ao lado, os cinco valores da " +
     "linha. A decisão é um clique ou uma tecla, e fica registrada com o nome de quem decidiu. No próximo slide eu dou zoom no erro.");
 
@@ -450,7 +456,7 @@ function montar() {
   ret(s, x3, 3.35, 3.93, 3.4, HEX.dk1, "a7 p3");
   txt(s, "TEMPO DE LEITURA", { x: x3 + 0.25, y: 3.5, w: 3.4, h: 0.3, fontSize: 10, bold: true, color: C.accent3, charSpacing: 2, objectName: "a7 p3 t" });
   txt(s, "Máquina", { x: x3 + 0.25, y: 4.05, w: 2, h: 0.3, fontSize: 13, color: C.background1, objectName: "a7 maq t" });
-  txt(s, "~5 s", { x: x3 + 2.3, y: 4.0, w: 1.4, h: 0.38, fontSize: 18, bold: true, color: "FF5A5C", align: "right", objectName: "a7 maq n" });
+  txt(s, "segundos", { x: x3 + 2.0, y: 4.0, w: 1.7, h: 0.38, fontSize: 18, bold: true, color: "FF5A5C", align: "right", objectName: "a7 maq n" });
   ret(s, x3 + 0.25, 4.45, 3.43, 0.2, "333333", "a7 maq trilho");
   ret(s, x3 + 0.25, 4.45, 0.06, 0.2, HEX.accent1, "a8 maq barra");
   txt(s, "À mão*", { x: x3 + 0.25, y: 4.95, w: 2, h: 0.3, fontSize: 13, color: C.background1, objectName: "a7 mao t" });
@@ -458,7 +464,7 @@ function montar() {
   ret(s, x3 + 0.25, 5.35, 3.43, 0.2, HEX.accent3, "a8 mao barra");
   txt(s, "*estimativa de 30 s por linha lida, digitada e conferida; a linha de base do discovery troca esse número pelo real.",
     { x: x3 + 0.25, y: 5.8, w: 3.43, h: 0.8, fontSize: 10.5, italic: true, color: C.accent3, objectName: "a8 nota" });
-  s.addNotes("Painel (1,5 min). É o mesmo painel que a plataforma mostra depois da leitura. 104 linhas, todos os 24 códigos do PDF, " +
+  s.addNotes("Painel (30 s; já falei dos números no slide 2, aqui só o tempo e as erratas). É o mesmo painel que a plataforma mostra depois da leitura. 104 linhas, todos os 24 códigos do PDF, " +
     "90% aprovadas pelas regras, e as três erratas aplicadas sozinhas com o valor original guardado. O tempo manual é uma " +
     "estimativa minha; o número real sai do discovery.");
 
@@ -474,13 +480,13 @@ function montar() {
   icone(s, xd, yb, 0.42, "FaFilter", HEX.dk1, HEX.lt1, "a2 planilha c");
   txt(s, "Planilha com filtros (revisar, sob consulta, errata, promoção, OCR); ao passar o mouse, aparece o trecho do PDF.",
     { x: xd + 0.55, y: yb - 0.02, w: iw - 0.55, h: 0.6, fontSize: 13, color: C.text2, objectName: "a2 planilha leg" });
-  const res = [["5", "abas na planilha: preços, revisão, resumo, condições, log"], ["14", "testes automatizados"], ["R$ 0", "para rodar sem chave de API (regras + OCR)"], ["~US$ 0,30", "custo estimado de IA por tabela"]];
+  const res = [["5", "abas na planilha: preços, revisão, resumo, condições, log"], ["17", "testes automatizados"], ["zero", "custo para rodar sem chave de API (regras + OCR)"], ["centavos", "de dólar por tabela com IA (estimativa, ainda não medida)"]];
   res.forEach(([n, d], i) => {
     const x = M + i * 3.07;
     txt(s, n, { x, y: 6.12, w: 2.9, h: 0.4, fontSize: 22, color: i === 3 ? C.accent1 : C.text1, fontFace: "Arial", objectName: `a3 res${i} n` });
     txt(s, d, { x, y: 6.52, w: 2.9, h: 0.45, fontSize: 11, color: C.text2, objectName: `a3 res${i} d` });
   });
-  s.addNotes("Documento e planilha (1,5 min). Duas formas de auditar. No documento, dá para arrastar uma barra e comparar o PDF " +
+  s.addNotes("Documento e planilha (15 s, a banca já viu na demo). Duas formas de auditar. No documento, dá para arrastar uma barra e comparar o PDF " +
     "original com o que a máquina entendeu, preço a preço. Na planilha, ao passar o mouse, aparece o trecho do PDF de onde o " +
     "valor saiu. A planilha baixada tem cinco abas. O custo de IA é estimativa, centavos de dólar por tabela; sem chave, roda só com regras.");
 
@@ -488,7 +494,7 @@ function montar() {
   pres.addSection({ title: "Fechamento" });
   s = conteudo("PRÓXIMOS PASSOS", "Um piloto de 90 dias, medido contra a linha de base", "Fechamento");
   const ccx = 3.55, ccy = 4.25, R = 1.75, dn = 1.3;
-  const ciclo = [["Medir", "dias 1–15", -90, HEX.dk1], ["Pilotar", "dias 15–45", 30, HEX.accent1], ["Escalar", "dias 45–90", 150, HEX.dk2]];
+  const ciclo = [["Discovery", "dias 1–15", -90, HEX.dk1], ["Piloto", "dias 15–45", 30, HEX.accent1], ["Produção", "dias 45–90", 150, HEX.dk2]];
   const pos = ciclo.map(([, , a]) => [ccx + R * Math.cos(a * Math.PI / 180), ccy + R * Math.sin(a * Math.PI / 180)]);
   s.addShape(pres.shapes.OVAL, { x: ccx - R, y: ccy - R, w: 2 * R, h: 2 * R, fill: { type: "none" }, line: { color: HEX.accent4, width: 2, dashType: "dash" }, objectName: "a1 anel" });
   s.addShape(pres.shapes.OVAL, { x: ccx - 0.85, y: ccy - 0.85, w: 1.7, h: 1.7, fill: { color: HEX.lt2 }, line: { color: HEX.lt2, width: 0 }, objectName: "a1 centro" });
@@ -500,7 +506,7 @@ function montar() {
     txt(s, t, { x: px - dn / 2, y: py - 0.33, w: dn, h: 0.4, fontSize: 16, bold: true, color: C.background1, align: "center", valign: "middle", objectName: `a${g} etapa${i} t` });
     txt(s, q, { x: px - dn / 2, y: py + 0.07, w: dn, h: 0.3, fontSize: 10.5, color: C.background1, align: "center", objectName: `a${g} etapa${i} q` });
   });
-  txt(s, "a cada fornecedor novo, o ciclo recomeça", { x: ccx - 2.2, y: 6.55, w: 4.4, h: 0.3, fontSize: 11.5, italic: true, color: C.accent3, align: "center", objectName: "a4 recomeça" });
+  txt(s, "a cada fornecedor novo, o ciclo recomeça: discovery, piloto, produção", { x: ccx - 2.2, y: 6.55, w: 4.4, h: 0.3, fontSize: 11.5, italic: true, color: C.accent3, align: "center", objectName: "a4 recomeça" });
   const fases = [
     ["Discovery", HEX.dk1, ["Shadowing e entrevistas", "Linha de base de tempo e erro", "1 PDF de cada fornecedor"]],
     ["Piloto em paralelo", HEX.accent1, ["3 fornecedores de maior volume", "Máquina e pessoa fazendo o mesmo", "Comparar erro a erro"]],
@@ -516,7 +522,7 @@ function montar() {
   txt(s, "Sucesso do piloto (a confirmar com a linha de base)", { x: 7.45, y: 5.7, w: 5.1, h: 0.35, fontSize: 13, bold: true, color: "FF5A5C", objectName: "a5 crit t" });
   txt(s, "zero erro de preço chegando ao cadastro · ≥ 80% das linhas sem toque humano · tempo por tabela a uma fração do atual",
     { x: 7.45, y: 6.08, w: 5.1, h: 0.65, fontSize: 13, color: C.background1, objectName: "a5 crit d" });
-  s.addNotes("Próximos passos (1,5 min). Eu não colocaria direto em produção. Primeiro a linha de base; depois um piloto em paralelo " +
+  s.addNotes("Próximos passos (1 min). Eu não colocaria direto em produção. Primeiro a linha de base; depois um piloto em paralelo " +
     "com os três fornecedores de maior volume, máquina e pessoa fazendo o mesmo trabalho, comparando erro a erro. Só então a " +
     "integração com ERP e VTEX. É um ciclo: a cada fornecedor novo, mede, pilota e escala de novo. As metas finais saem da " +
     "linha de base, não de um número inventado agora.");
@@ -532,7 +538,7 @@ function montar() {
     hyperlink: { url: "https://" + (URL_APP || URL_GIT) }, objectName: "a1 link" });
   txt(s, URL_APP ? `Código, testes e README: ${URL_GIT}` : "Código, testes, README e instruções para rodar localmente",
     { x: M + 0.8, y: 2.2, w: 7.6, h: 0.4, fontSize: 13, color: C.accent4, objectName: "a1 git" });
-  const ent = [["FaFileExcel", "Planilha", "tabela_precos_oficina_modelo_moveis_n27.xlsx"], ["FaDisplay", "Plataforma", "leitura, painel, fila, documento e planilha"], ["FaPersonChalkboard", "Apresentação", "este material, com notas"]];
+  const ent = [["FaFileExcel", "Planilhas", "lida pela máquina e conferida (com as decisões da fila)"], ["FaDisplay", "Plataforma", "leitura, painel, fila, documento e planilha"], ["FaPersonChalkboard", "Apresentação", "este material, com notas"]];
   ent.forEach(([ic, t, d], i) => {
     const y = 3.05 + i * 0.68;
     icone(s, M, y, 0.48, ic, "333333", HEX.lt1, `a2 ent${i} c`);

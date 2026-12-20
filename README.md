@@ -25,11 +25,15 @@ Este protótipo lê o PDF, monta uma planilha com **produto, variação e preço
 
 Na plataforma: leitura ao vivo (os valores saem do PDF e entram na planilha), painel com rosca e categorias, fila de revisão com o PDF marcado na célula, correção que sobe a barra no lugar, comparação arrastável entre o PDF e o que a máquina entendeu, e um tour guiado de 30 s.
 
-Vídeo de 1 min do fluxo completo: [`docs/demo_plataforma.mp4`](docs/demo_plataforma.mp4)
+Vídeo (pouco mais de 1 min) do fluxo completo: [`docs/demo_plataforma.mp4`](docs/demo_plataforma.mp4)
 
 Apresentação: [`docs/Apresentacao_Case_Novo_Ambiente.pptx`](docs/Apresentacao_Case_Novo_Ambiente.pptx) (gerada por `docs/gerar_apresentacao.js` + `docs/animar_apresentacao.py`, com notas do apresentador; as fotos de ambiente foram geradas por IA para o case, não são da Novo Ambiente)
 
-Planilha gerada: [`saida/tabela_precos_oficina_modelo_moveis_n27.xlsx`](saida/tabela_precos_oficina_modelo_moveis_n27.xlsx)
+Planilhas geradas:
+[`saida/tabela_precos_oficina_modelo_moveis_n27.xlsx`](saida/tabela_precos_oficina_modelo_moveis_n27.xlsx) (como a máquina leu, antes da revisão: o preço bloqueado aparece com Status "Bloqueado") e
+[`saida/tabela_precos_oficina_modelo_moveis_n27_conferida.xlsx`](saida/tabela_precos_oficina_modelo_moveis_n27_conferida.xlsx)
+(com as decisões da fila de [`saida/decisoes_exemplo.json`](saida/decisoes_exemplo.json); o JAT-02 aparece corrigido para 13.890
+supondo que o fornecedor confirmou, e os dois "sob consulta" ficam aguardando o fornecedor)
 
 ### As armadilhas do PDF e o que o protótipo faz com cada uma
 
@@ -83,7 +87,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
-# linha de comando: gera a planilha em saida/
+# linha de comando: gera a planilha em saida/ (com --decisoes arquivo.json, gera a versão já conferida)
 python extrair.py entrada/Case_IA_Tabela_de_Precos_Exemplo.pdf
 
 # plataforma de conferência em http://localhost:8000
@@ -137,9 +141,18 @@ tests/           um teste por armadilha do PDF de exemplo
 
 ## Limites e próximos passos
 
-- **Layouts novos**: os leitores por regra cobrem padrões comuns (grade e lista com pontilhado). Fornecedor com
-  layout muito diferente depende da leitura pela IA, que é genérica. O ganho de escala vem de guardar, por
-  fornecedor, o layout e as regras que funcionaram.
+- **Layouts novos**: os leitores por regra cobrem padrões comuns (grade e lista com pontilhado) e códigos no
+  formato `AAA-00`. Fornecedor com layout muito diferente depende da leitura pela IA, que é genérica. O ganho de
+  escala vem de guardar, por fornecedor, o layout e as regras que funcionaram. O que as regras **não** conseguem
+  ler nunca passa em silêncio: PDF sem nenhuma linha lida, página com valores em R$ sem linhas e capa sem
+  fornecedor, número ou vigência geram um aviso vermelho na plataforma. E uma regra genérica ("preço fora da curva
+  do mesmo código", maior/menor acima de 5×) pega erros como 198 ao lado de 1.320 mesmo sem a escada de grades
+  (`tests/test_outros_layouts.py`).
+- **IA ainda não medida**: a leitura pela IA (modo híbrido) está implementada, mas a versão publicada roda só com
+  regras e OCR, e eu ainda não medi o quanto a IA acerta, quanto demora e quanto custa. O custo de "centavos de
+  dólar por tabela" é estimativa. Essa medição é um dos primeiros passos do piloto.
+- **OCR na versão online**: a Vercel não roda o OCR; a página escaneada do PDF do case vem de um cache gerado
+  localmente (`extrator/cache_ocr/`). Com outro PDF escaneado, a página sai marcada como "OCR indisponível".
 - **Comparar com a tabela anterior** (a nº 26): variação de preço acima de X% por item vira alerta. Isso pega
   erro de digitação mesmo quando a escada de grades não quebra.
 - **Integração**: gerar o arquivo de importação do ERP/VTEX em vez de só o .xlsx, e receber o PDF direto do e-mail.

@@ -574,3 +574,6 @@ kbd {
 .telaProcesso-compacta, #telaProcesso .etapas li { padding: 11px 0; }
 #telaProcesso .processo h2 { margin-bottom: 16px; }
 #telaProcesso .ao-vivo { margin-top: 18px; }
+
+.fim-vazio h3 { color: var(--vermelho); }
+.btn[hidden] { display: none; }

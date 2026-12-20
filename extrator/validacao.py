@@ -14,6 +14,7 @@ from .modelos import (ItemPreco, Tabela, Errata, OK, SOB_CONSULTA, INDISPONIVEL,
 
 ORDEM_GRADES = ["grade 1", "grade 2", "grade 3", "grade 4", "couro"]
 PRECO_MIN, PRECO_MAX = 50.0, 500_000.0
+FATOR_FORA_DA_CURVA = 5.0  # maior/menor preço do mesmo código acima disso é suspeito
 
 
 def brl(v: Optional[float]) -> str:
@@ -89,6 +90,32 @@ def escada_de_grades(itens: list[ItemPreco]) -> None:
                    f"(vizinhos: {brl(ant)} e {brl(prox)}). Provável erro de digitação no PDF.",
                    f"Confirmar com o fornecedor. Valor plausível: {brl(sugestao)}." if sugestao
                    else "Confirmar com o fornecedor.")
+
+
+def preco_fora_da_curva(itens: list[ItemPreco]) -> None:
+    """Regra genérica (vale para qualquer layout): no mesmo código, os preços ficam na mesma ordem de grandeza.
+
+    Um valor muito abaixo dos outros do mesmo produto (ex.: 198 ao lado de 1.320) costuma ser dígito faltando.
+    Quem já foi apontado pela escada de grades não é repetido aqui.
+    """
+    por_codigo: dict[str, list[ItemPreco]] = defaultdict(list)
+    for it in itens:
+        if it.status == OK and it.preco and not any(a.regra == "escada-de-grades" for a in it.alertas):
+            por_codigo[it.codigo].append(it)
+    for lista in por_codigo.values():
+        if len(lista) < 2:
+            continue
+        menor = min(lista, key=lambda it: it.preco)
+        maior = max(lista, key=lambda it: it.preco)
+        if maior.preco / menor.preco <= FATOR_FORA_DA_CURVA:
+            continue
+        mediana = sorted(it.preco for it in lista)[len(lista) // 2]
+        suspeitos = [menor] if len(lista) == 2 else [it for it in lista if it.preco < mediana / 3 or it.preco > mediana * 3]
+        for it in suspeitos:
+            it.alertar("fora-da-curva", ALTA,
+                       f"{brl(it.preco)} está muito longe dos outros preços de {it.codigo} "
+                       f"(faixa lida: {brl(menor.preco)} a {brl(maior.preco)}). Pode ser dígito faltando ou sobrando.",
+                       "Conferir no PDF e confirmar com o fornecedor.")
 
 
 def _crescente(v: list[float]) -> bool:
@@ -169,6 +196,7 @@ def ajustar_confianca(itens: list[ItemPreco]) -> None:
 def validar(tabela: Tabela) -> list[str]:
     aplicar_erratas(tabela)
     escada_de_grades(tabela.itens)
+    preco_fora_da_curva(tabela.itens)
     checar_itens(tabela)
     faltando = completude(tabela)
     ajustar_confianca(tabela.itens)

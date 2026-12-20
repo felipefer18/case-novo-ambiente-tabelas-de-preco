@@ -14,7 +14,7 @@ from pathlib import Path
 PPTX = Path(__file__).resolve().parent / "Apresentacao_Case_Novo_Ambiente.pptx"
 INTERVALO = 280  # ms entre um grupo e o seguinte
 DURACAO = 450  # ms do fade
-DURACAO_VIDEO = 64000
+DURACAO_VIDEO = 80000
 
 MORPH = (
     '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
