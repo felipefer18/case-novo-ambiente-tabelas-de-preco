@@ -608,7 +608,9 @@ function mostrarBalao(it, e) {
   esconderBalao();
   balao = document.createElement("div");
   balao.className = "balao";
-  const al = it.alertas.filter((a) => a.severidade !== "Info").map((a) => a.mensagem)[0];
+  const caso = estado.dados.casos.find((c) => c.itens.includes(it.id) && casoDecidido(c));
+  const al = caso ? `Revisão: ${estado.decisoes[caso.id].decisao.toLowerCase()} (${estado.decisoes[caso.id].responsavel || "conferente"})`
+    : it.alertas.filter((a) => a.severidade !== "Info").map((a) => a.mensagem)[0];
   balao.innerHTML = `<b>${esc(it.codigo)} · ${it.preco != null ? brl(it.preco) : esc(it.status)}</b><span class="bl-sub">${esc(it.produto)} — ${esc(it.variacao)}</span>${al ? `<div class="bl-al">${esc(al)}</div>` : ""}`;
   document.body.append(balao);
   moverBalao(e);

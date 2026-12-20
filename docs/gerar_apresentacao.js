@@ -1,65 +1,70 @@
-// Gera docs/Apresentacao_Case_Novo_Ambiente.pptx
-// Rodar: node docs/gerar_apresentacao.js   (precisa de: npm install pptxgenjs)
+// Gera docs/Apresentacao_Case_Novo_Ambiente.pptx (20 min, com notas do apresentador).
+// Rodar:  node docs/gerar_apresentacao.js   e depois   python docs/animar_apresentacao.py
+// (precisa de: npm install pptxgenjs). URL da plataforma: variável de ambiente URL_APP.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 
-const OUT = path.join(__dirname, "Apresentacao_Case_Novo_Ambiente.pptx");
-const IMG_TELA = path.join(__dirname, "tela_revisao.png");
+const D = __dirname;
+const OUT = path.join(D, "Apresentacao_Case_Novo_Ambiente.pptx");
+const IMG = (n) => path.join(D, "img", n);
+const URL_APP = process.env.URL_APP || "";
+const URL_GIT = "github.com/felipefer18/case-novo-ambiente-tabelas-de-preco";
 
 const THEME = {
   name: "Case Novo Ambiente",
   headFontFace: "Arial",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "000000", lt1: "FFFFFF", dk2: "545454", lt2: "F3F3F3",
+    dk1: "111111", lt1: "FFFFFF", dk2: "545454", lt2: "F3F3F3",
     accent1: "A21012", accent2: "1A1A1A", accent3: "8E8E8E", accent4: "D9D9D9",
-    accent5: "C9A27E", accent6: "2E7D32", hlink: "A21012", folHlink: "545454",
+    accent5: "A86B00", accent6: "2E7D32", hlink: "A21012", folHlink: "545454",
   },
 };
 const HEX = THEME.colors;
 
 const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
+pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
 pres.author = "Felipe";
-pres.title = "Case prático: tabelas de preço de fornecedor";
+pres.title = "Case: tabelas de preço de fornecedor";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
-
 const W = 13.333, M = 0.6;
 
 // ---------------------------------------------------------------- layouts
-pres.defineSlideMaster({
-  title: "CAPA",
-  background: { color: HEX.dk1 },
-  objects: [],
-  slideNumber: null,
-});
+pres.defineSlideMaster({ title: "ESCURO", background: { color: HEX.dk1 }, objects: [] });
 pres.defineSlideMaster({
   title: "CONTEUDO",
   background: { color: HEX.lt1 },
-  margin: [0.5, 0.6, 0.6, 0.6],
   objects: [
-    { placeholder: { options: { name: "kicker", type: "body", x: M, y: 0.42, w: 8, h: 0.3, fontSize: 10, bold: true,
+    { placeholder: { options: { name: "kicker", type: "body", x: M, y: 0.42, w: 9, h: 0.3, fontSize: 10, bold: true,
         color: C.accent1, charSpacing: 3, margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.72, w: W - 2 * M, h: 0.95, fontSize: 28,
-        bold: false, color: C.text1, valign: "top", align: "left", margin: 0, fontFace: "Arial" }, text: "" } },
-    { text: { text: "Case · Analista de IA e Automação de Processos · Novo Ambiente", options: { x: M, y: 7.02, w: 8, h: 0.3,
-        fontSize: 9, color: C.text2, margin: 0 } } },
+    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.74, w: W - 2 * M, h: 0.95, fontSize: 28,
+        color: C.text1, valign: "top", align: "left", margin: 0, fontFace: "Arial" }, text: "" } },
+    { text: { text: "Case · Analista de IA e Automação de Processos · Novo Ambiente", options: { x: M, y: 7.05, w: 8, h: 0.25,
+        fontSize: 9, color: C.accent3, margin: 0 } } },
   ],
-  slideNumber: { x: W - M - 0.5, y: 7.02, w: 0.5, h: 0.3, fontSize: 9, color: C.text2, align: "right" },
+  slideNumber: { x: W - M - 0.5, y: 7.05, w: 0.5, h: 0.25, fontSize: 9, color: C.accent3, align: "right" },
 });
 
 // ---------------------------------------------------------------- helpers
-function quadro(slide, x, y, s, texto, cor = C.text1, corTexto = C.background1, fs = 14) {
-  // motivo visual: quadrado preto sólido com número/sigla em branco
-  slide.addShape(pres.shapes.RECTANGLE, { x, y, w: s, h: s, fill: { color: cor }, line: { color: cor, width: 0 },
-    objectName: `quadro ${texto}` });
-  slide.addText(texto, { x, y, w: s, h: s, fontSize: fs, bold: true, color: corTexto, align: "center", valign: "middle",
-    margin: 0, isTextBox: true, fontFace: "Arial" });
+// objectName "aN ..." = entra no grupo de animação N (ver animar_apresentacao.py); "!!marca" = Morph entre slides
+function txt(s, t, o) { s.addText(t, Object.assign({ isTextBox: true, margin: 0, valign: "top" }, o)); }
+function ret(s, x, y, w, h, cor, nome, extra = {}) {
+  s.addShape(pres.shapes.RECTANGLE, Object.assign({ x, y, w, h, fill: { color: cor }, line: { color: cor, width: 0 }, objectName: nome }, extra));
 }
-function txt(slide, t, o) { slide.addText(t, Object.assign({ isTextBox: true, margin: 0, valign: "top" }, o)); }
-function caixa(slide, x, y, w, h, cor = C.background2) {
-  slide.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: cor }, line: { color: cor, width: 0 } });
+function marca(s, x, y, t, escuro = false) {
+  // o símbolo da plataforma: quadrado com o canto vermelho; mesmo nome em todo slide para o Morph deslizar
+  ret(s, x, y, t, t, escuro ? HEX.lt1 : HEX.dk1, "!!marca");
+  ret(s, x + t * 0.62, y + t * 0.62, t * 0.38, t * 0.38, HEX.accent1, "!!marca-canto");
+}
+function num(s, x, y, n, nome, cor = HEX.dk1, t = 0.42) {
+  ret(s, x, y, t, t, cor, nome);
+  txt(s, String(n), { x, y, w: t, h: t, fontSize: 12, bold: true, color: C.background1, align: "center", valign: "middle", objectName: nome, fontFace: "Arial" });
+}
+function imagem(s, arquivo, x, y, w, h, nome, alt, sombra = true) {
+  if (sombra) ret(s, x, y, w, h, HEX.lt1, nome + " moldura", { line: { color: HEX.accent4, width: 0.75 },
+    shadow: { type: "outer", blur: 14, offset: 4, angle: 90, color: "000000", opacity: 0.18 } });
+  s.addImage({ path: arquivo, x, y, w, h, objectName: nome, altText: alt });
 }
 function conteudo(kicker, titulo, secao) {
   const s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: secao });
@@ -67,347 +72,314 @@ function conteudo(kicker, titulo, secao) {
   s.addText(titulo, { placeholder: "title" });
   return s;
 }
-function seta(slide, x1, y1, x2, y2, cor = C.text2) {
-  slide.addShape(pres.shapes.LINE, { x: x1, y: y1, w: x2 - x1, h: y2 - y1,
+function seta(s, x1, y1, x2, y2, cor, nome) {
+  s.addShape(pres.shapes.LINE, { x: x1, y: Math.min(y1, y2), w: x2 - x1, h: Math.abs(y2 - y1), flipV: y2 < y1, objectName: nome,
     line: { color: cor, width: 1.5, endArrowType: "triangle" } });
 }
 
 // ================================================================ 1. capa
 pres.addSection({ title: "Abertura" });
-let s = pres.addSlide({ masterName: "CAPA", sectionTitle: "Abertura" });
-quadro(s, M, 0.85, 0.25, "", C.accent1);
-txt(s, "CASE PRÁTICO · ANALISTA DE IA E AUTOMAÇÃO DE PROCESSOS", { x: M + 0.45, y: 0.8, w: 9, h: 0.35, fontSize: 11,
-  bold: true, color: C.accent3, charSpacing: 3 });
-txt(s, "Da tabela em PDF\nao preço no sistema", { x: M, y: 2.2, w: 11, h: 2.2, fontSize: 52, color: C.background1,
-  fontFace: "Arial", valign: "top" });
-txt(s, "A IA lê, as regras conferem, a pessoa decide só as exceções.", { x: M, y: 4.55, w: 11, h: 0.5, fontSize: 20,
-  color: C.accent4, italic: true });
-txt(s, "Felipe  ·  Novo Ambiente  ·  dezembro de 2026", { x: M, y: 6.5, w: 8, h: 0.4, fontSize: 12, color: C.accent3 });
-s.addNotes("Abertura (30 s). Vou mostrar três coisas que o e-mail pediu: como eu faria o discovery, o desenho da " +
-  "solução com o lugar da IA e da conferência humana, e o protótipo funcionando com o PDF de exemplo. " +
-  "A ideia central cabe numa frase: a IA lê, as regras conferem, a pessoa decide só as exceções.");
+let s = pres.addSlide({ masterName: "ESCURO", sectionTitle: "Abertura" });
+marca(s, M, 0.7, 0.32, true);
+txt(s, "CASE PRÁTICO · ANALISTA DE IA E AUTOMAÇÃO DE PROCESSOS", { x: M + 0.5, y: 0.74, w: 8, h: 0.3, fontSize: 10.5, bold: true, color: C.accent3, charSpacing: 3 });
+txt(s, "Da tabela em PDF\nao preço no sistema", { x: M, y: 2.0, w: 6.4, h: 2.3, fontSize: 46, color: C.background1, fontFace: "Arial", objectName: "a1 titulo" });
+txt(s, "A IA lê, as regras conferem, a pessoa decide só as exceções.", { x: M, y: 4.45, w: 6.2, h: 0.9, fontSize: 19, color: C.accent4, italic: true, objectName: "a2 frase" });
+txt(s, "Felipe  ·  Novo Ambiente  ·  dezembro de 2026", { x: M, y: 6.55, w: 6, h: 0.35, fontSize: 12, color: C.accent3 });
+imagem(s, IMG("04_caso_jat02.png"), 7.2, 1.45, 5.55, 5.55 * 900 / 1440, "a3 tela", "Tela de conferência da plataforma", false);
+s.addNotes("Abertura (30 s). O e-mail pediu três coisas: como eu faria o discovery, o desenho da solução mostrando onde entra a IA " +
+  "e onde entra a conferência humana, e um protótipo que lê o PDF e gera a planilha. Vou mostrar as três, e o protótipo está " +
+  "publicado: dá para testar pelo link no fim. A ideia cabe numa frase: a IA lê, as regras conferem, a pessoa decide só as exceções.");
 
-// ================================================================ 2. resumo
-s = conteudo("RESUMO", "Com o PDF de exemplo, a pessoa conferiu 6 casos em vez de 104 linhas", "Abertura");
-const stats = [
-  ["104", "linhas produto × variação extraídas, de 24 códigos e 5 páginas"],
-  ["90%", "aprovadas pelas regras, sem toque humano"],
-  ["6", "casos na fila de revisão, com motivo, sugestão e a página do PDF ao lado"],
-  ["0", "preços alterados pela máquina sem uma regra ou decisão registrada"],
-];
-stats.forEach(([n, d], i) => {
-  const x = M + i * 3.07;
-  caixa(s, x, 2.05, 2.85, 2.6);
-  txt(s, n, { x: x + 0.3, y: 2.3, w: 2.3, h: 1.1, fontSize: 60, color: i === 3 ? C.accent1 : C.text1, fontFace: "Arial" });
-  txt(s, d, { x: x + 0.3, y: 3.45, w: 2.3, h: 1.1, fontSize: 14, color: C.text2 });
-});
-txt(s, [
-  { text: "Discovery: ", options: { bold: true } }, { text: "6 papéis para ouvir e uma linha de base de tempo, erro e volume antes de automatizar.", options: { breakLine: true } },
-  { text: "Solução: ", options: { bold: true } }, { text: "IA para ler layouts variados e páginas escaneadas; regras auditáveis para conferir; pessoa nas exceções.", options: { breakLine: true } },
-  { text: "Protótipo: ", options: { bold: true } }, { text: "Python + Claude + OCR local, planilha .xlsx e tela de conferência. Funciona sem IA, com custo zero.", options: {} },
-], { x: M, y: 5.05, w: W - 2 * M, h: 1.6, fontSize: 16, color: C.text1, paraSpaceAfter: 6 });
-s.addNotes("Resumo (1,5 min). Os números são do PDF de exemplo. O ponto principal não é o 90%, é o zero: nenhum preço " +
-  "foi alterado pela máquina sem uma regra explícita ou uma decisão de alguém. Num processo de preço, um erro silencioso " +
-  "custa mais do que uma revisão a mais.");
-
-// ================================================================ 3. o problema
-pres.addSection({ title: "Discovery" });
-s = conteudo("O PROBLEMA", "Hoje, cada tabela passa por digitação manual, e erro de preço vira margem errada", "Discovery");
-const etapas = [
-  ["1", "Recebe", "PDF por e-mail, formato diferente para cada fornecedor"],
-  ["2", "Lê e interpreta", "grades, acabamentos, erratas, promoções, “sob consulta”"],
-  ["3", "Digita", "produto, variação e preço, linha a linha"],
-  ["4", "Confere", "olho no PDF e olho na planilha"],
-  ["5", "Cadastra", "custo no ERP, markup, preço de venda na loja e na VTEX"],
-];
-etapas.forEach(([n, t, d], i) => {
+// ================================================================ 2. hoje x protótipo
+s = conteudo("RESUMO", "De 104 linhas digitadas à mão para 6 casos decididos", "Abertura");
+marca(s, W - M - 0.32, 0.42, 0.32);
+txt(s, "HOJE", { x: M, y: 1.85, w: 2, h: 0.3, fontSize: 10, bold: true, color: C.accent3, charSpacing: 3 });
+const hoje = ["Recebe o PDF", "Lê e interpreta", "Digita linha a linha", "Confere no olho", "Cadastra no ERP e na VTEX"];
+hoje.forEach((t, i) => {
   const x = M + i * 2.46;
-  quadro(s, x, 2.0, 0.5, n);
-  txt(s, t, { x, y: 2.65, w: 2.2, h: 0.4, fontSize: 18, bold: true, color: C.text1 });
-  txt(s, d, { x, y: 3.1, w: 2.15, h: 1.0, fontSize: 14, color: C.text2 });
-  if (i < 4) seta(s, x + 0.65, 2.25, x + 2.35, 2.25, C.accent4);
+  ret(s, x, 2.2, 2.25, 0.62, HEX.lt2, `a1 hoje ${i}`);
+  txt(s, t, { x: x + 0.15, y: 2.2, w: 2.0, h: 0.62, fontSize: 13, color: C.text1, valign: "middle", objectName: `a1 hoje t${i}` });
+  if (i < 4) seta(s, x + 2.27, 2.51, x + 2.44, 2.51, HEX.accent3, `a1 hoje s${i}`);
 });
-caixa(s, M, 4.5, W - 2 * M, 2.1);
-txt(s, "Onde dói (hipóteses para validar no discovery)", { x: M + 0.35, y: 4.7, w: 8, h: 0.4, fontSize: 16, bold: true,
-  color: C.accent1 });
-txt(s, [
-  { text: "Tempo: cada tabela consome horas de alguém que poderia estar negociando ou atendendo.", options: { bullet: true, breakLine: true } },
-  { text: "Erro: um zero a menos ou uma errata esquecida vira venda abaixo do custo ou preço fora do mercado.", options: { bullet: true, breakLine: true } },
-  { text: "Atraso: entre receber a tabela e o preço estar no sistema, a loja vende com a tabela antiga.", options: { bullet: true } },
-], { x: M + 0.35, y: 5.15, w: W - 2 * M - 0.7, h: 1.35, fontSize: 15, color: C.text1, paraSpaceAfter: 4 });
-s.addNotes("O problema (1,5 min). A Novo Ambiente revende dezenas de marcas e designers, então são muitas tabelas, cada " +
-  "uma num formato. O preço da tabela é custo de compra: ele vira markup e preço de venda na loja e no e-commerce. " +
-  "Por isso o risco principal não é o tempo, é o erro que passa despercebido. Essas dores são hipóteses: o discovery confirma ou derruba.");
+txt(s, "COM O PROTÓTIPO (PDF DO CASE)", { x: M, y: 3.25, w: 6, h: 0.3, fontSize: 10, bold: true, color: C.accent1, charSpacing: 3 });
+const stats = [
+  ["104", "linhas produto × variação lidas em segundos, de 24 códigos e 5 páginas", HEX.dk1],
+  ["90%", "aprovadas pelas regras, sem toque humano", HEX.dk1],
+  ["6", "casos para a pessoa, com o motivo, a sugestão e o PDF marcado", HEX.dk1],
+  ["0", "preços alterados pela máquina sem uma regra ou decisão registrada", HEX.accent1],
+];
+stats.forEach(([n, d, cor], i) => {
+  const x = M + i * 3.07;
+  ret(s, x, 3.65, 2.85, 2.55, HEX.lt2, `a${i + 2} stat ${i}`);
+  txt(s, n, { x: x + 0.3, y: 3.85, w: 2.4, h: 1.05, fontSize: 56, color: cor, fontFace: "Arial", objectName: `a${i + 2} stat n${i}` });
+  txt(s, d, { x: x + 0.3, y: 4.95, w: 2.3, h: 1.1, fontSize: 14, color: C.text2, objectName: `a${i + 2} stat d${i}` });
+});
+txt(s, "Discovery para medir antes de automatizar · IA só onde a variedade de layouts exige · regras auditáveis · pessoa nas exceções",
+  { x: M, y: 6.45, w: W - 2 * M, h: 0.4, fontSize: 13, color: C.text2, italic: true });
+s.addNotes("Resumo (2 min). Em cima, o processo de hoje: alguém recebe o PDF, interpreta grades, erratas e promoções, digita linha " +
+  "a linha, confere no olho e cadastra. O preço da tabela é custo: vira markup e preço de venda na loja e no e-commerce, então " +
+  "o risco maior não é o tempo, é o erro silencioso. Embaixo, o protótipo com o PDF do case: 104 linhas, 90% aprovadas pelas " +
+  "regras, 6 casos para uma pessoa. O número que eu mais gosto é o zero: nenhum preço muda sem uma regra explícita ou uma " +
+  "decisão de alguém, registrada.");
 
-// ================================================================ 4. quem entrevistar
+// ================================================================ 3. quem entrevistar
+pres.addSection({ title: "Discovery" });
 s = conteudo("01 · DISCOVERY", "Quem eu entrevistaria, e o que quero ouvir de cada um", "Discovery");
+marca(s, W - M - 0.32, 0.42, 0.32);
 const pessoas = [
-  ["Quem digita hoje", "Acompanho ao vivo 2 ou 3 tabelas (shadowing). Onde trava, o que consulta, que atalhos usa, o que já deu errado."],
-  ["Comprador / gestor de compras", "Quais fornecedores, quantas tabelas por mês, quem manda errata, o que é negociado fora da tabela."],
-  ["Precificação / comercial", "Como o custo vira preço de venda, qual erro custa mais caro, que alerta ajudaria a decidir."],
-  ["Cadastro ERP / VTEX", "Formato de importação, código interno × código do fornecedor, como variações viram SKU."],
-  ["Vendedor de loja", "Quando o preço errado aparece na venda, e quanto tempo leva para ser corrigido."],
-  ["Financeiro / fiscal", "IPI, frete, condições de pagamento, descontos: o que precisa sair da tabela junto com o preço."],
+  ["Quem digita hoje", "Acompanho 2 ou 3 tabelas ao vivo (shadowing): onde trava, o que consulta, o que já deu errado."],
+  ["Comprador / gestor de compras", "Quantos fornecedores e tabelas por mês, quem manda errata, o que é negociado fora da tabela."],
+  ["Precificação / comercial", "Como o custo vira preço de venda e qual erro custa mais caro."],
+  ["Cadastro ERP / VTEX", "Formato de importação, código interno × do fornecedor, como variação vira SKU."],
+  ["Vendedor de loja", "Quando o preço errado aparece na venda e quanto tempo leva para corrigir."],
+  ["Financeiro / fiscal", "IPI, frete, prazo e desconto: o que precisa sair da tabela junto com o preço."],
 ];
 pessoas.forEach(([t, d], i) => {
   const col = i % 3, lin = Math.floor(i / 3);
   const x = M + col * 4.1, y = 1.95 + lin * 2.45;
-  caixa(s, x, y, 3.85, 2.2);
-  quadro(s, x + 0.3, y + 0.3, 0.42, String(i + 1), i === 0 ? C.accent1 : C.text1, C.background1, 12);
-  txt(s, t, { x: x + 0.9, y: y + 0.32, w: 2.8, h: 0.45, fontSize: 16, bold: true, color: C.text1, valign: "middle" });
-  txt(s, d, { x: x + 0.3, y: y + 0.95, w: 3.3, h: 1.15, fontSize: 13, color: C.text2 });
+  ret(s, x, y, 3.85, 2.2, HEX.lt2, `a${i + 1} p${i}`);
+  num(s, x + 0.3, y + 0.3, i + 1, `a${i + 1} p${i} n`, i === 0 ? HEX.accent1 : HEX.dk1);
+  txt(s, t, { x: x + 0.9, y: y + 0.3, w: 2.8, h: 0.45, fontSize: 16, bold: true, color: C.text1, valign: "middle", objectName: `a${i + 1} p${i} t` });
+  txt(s, d, { x: x + 0.3, y: y + 0.95, w: 3.3, h: 1.15, fontSize: 14, color: C.text2, objectName: `a${i + 1} p${i} d` });
 });
-s.addNotes("Quem entrevistar (2 min). Começo pela pessoa que digita, e não com entrevista: sentado ao lado, vendo o processo " +
-  "real, porque o que as pessoas contam e o que fazem costuma ser diferente. Depois subo para quem decide com o preço " +
-  "(compras e precificação) e desço para quem recebe o resultado (cadastro, loja). O financeiro entra porque a tabela " +
-  "não traz só preço: traz IPI, frete e condições.");
+s.addNotes("Quem entrevistar (2 min). Começo pela pessoa que digita, sentado ao lado, vendo o processo real: o que as pessoas " +
+  "contam e o que fazem costuma ser diferente. Depois quem decide com o preço (compras e precificação) e quem recebe o " +
+  "resultado (cadastro e loja). O financeiro entra porque a tabela não traz só preço: traz IPI, frete e condições.");
 
-// ================================================================ 5. o que medir
+// ================================================================ 4. o que medir
 s = conteudo("01 · DISCOVERY", "O que medir antes de automatizar: a linha de base", "Discovery");
+marca(s, W - M - 0.32, 0.42, 0.32);
 const linhasMet = [
   ["Volume", "Tabelas por mês, fornecedores ativos, itens por tabela, % PDF digital × escaneado × Excel"],
   ["Tempo", "Minutos por tabela (ler, digitar, conferir) e prazo entre receber e o preço estar no sistema"],
-  ["Qualidade", "Erros por 100 linhas, erros achados só depois do cadastro e o custo de cada erro"],
-  ["Complexidade", "Frequência de erratas, promoções com data, “sob consulta”, variações em mais de uma dimensão"],
-  ["Retrabalho", "Quantas vezes uma tabela volta, quantas perguntas ao fornecedor por tabela"],
+  ["Qualidade", "Erros por 100 linhas, erros achados só depois do cadastro e o custo de cada um"],
+  ["Complexidade", "Frequência de erratas, promoções com data, “sob consulta”, variações compostas"],
+  ["Retrabalho", "Quantas vezes uma tabela volta e quantas perguntas vão ao fornecedor"],
 ];
-const linhaTab = (a, b, cab) => [
-  { text: a, options: { bold: true, color: cab ? HEX.lt1 : HEX.dk1, fill: { color: cab ? HEX.dk1 : HEX.lt2 } } },
-  { text: b, options: { color: cab ? HEX.lt1 : HEX.dk1, fill: { color: cab ? HEX.dk1 : HEX.lt1 } } },
-];
-s.addTable([linhaTab("Dimensão", "Métrica", true), ...linhasMet.map(([a, b]) => linhaTab(a, b))], {
-  x: M, y: 1.95, w: 7.9, colW: [1.7, 6.2], fontSize: 13, fontFace: "Calibri", rowH: 0.62, valign: "middle",
-  border: { type: "solid", pt: 0.75, color: HEX.accent4 }, margin: 0.08,
+const cel = (t, cab, b) => ({ text: t, options: { bold: b, color: cab ? HEX.lt1 : HEX.dk1, fill: { color: cab ? HEX.dk1 : b ? HEX.lt2 : HEX.lt1 } } });
+s.addTable([[cel("Dimensão", 1, 1), cel("Métrica", 1, 0)], ...linhasMet.map(([a, b]) => [cel(a, 0, 1), cel(b, 0, 0)])], {
+  x: M, y: 1.95, w: 7.9, colW: [1.75, 6.15], fontSize: 14, fontFace: "Calibri", rowH: 0.7, valign: "middle",
+  border: { type: "solid", pt: 0.75, color: HEX.accent4 }, margin: 0.1, objectName: "a1 tabela",
 });
-caixa(s, 9.0, 1.95, 3.73, 4.6, C.text1);
-txt(s, "Como coletar", { x: 9.3, y: 2.2, w: 3.2, h: 0.4, fontSize: 16, bold: true, color: C.background1 });
+ret(s, 9.0, 1.95, 3.73, 4.85, HEX.dk1, "a2 coleta");
+txt(s, "Como coletar em 2 semanas", { x: 9.3, y: 2.2, w: 3.2, h: 0.4, fontSize: 16, bold: true, color: C.background1, objectName: "a2 coleta t" });
 txt(s, [
-  { text: "2 semanas de registro simples: tabela, fornecedor, início, fim, erros", options: { bullet: true, breakLine: true } },
+  { text: "Registro simples por tabela: fornecedor, início, fim, erros", options: { bullet: true, breakLine: true } },
   { text: "Reconferir uma amostra de 20 tabelas já cadastradas", options: { bullet: true, breakLine: true } },
   { text: "Juntar 1 PDF de cada fornecedor para mapear layouts", options: { bullet: true } },
-], { x: 9.3, y: 2.7, w: 3.2, h: 2.2, fontSize: 14, color: C.accent4, paraSpaceAfter: 6 });
-txt(s, "Sem linha de base, não dá para provar o ganho no piloto.", { x: 9.3, y: 5.3, w: 3.2, h: 1.0, fontSize: 14,
-  italic: true, color: C.background1 });
-s.addNotes("O que medir (2 min). Cinco dimensões. A mais importante é qualidade: erros por 100 linhas e, principalmente, " +
-  "erros que só aparecem depois do cadastro, porque esses têm custo real. A coleta é barata: duas semanas de registro e " +
-  "uma amostra reconferida. Esses números viram a meta do piloto.");
+], { x: 9.3, y: 2.75, w: 3.2, h: 2.4, fontSize: 14, color: C.accent4, paraSpaceAfter: 8, objectName: "a2 coleta l" });
+txt(s, "Sem linha de base, não dá para provar o ganho do piloto.", { x: 9.3, y: 5.65, w: 3.2, h: 0.9, fontSize: 14, italic: true, color: C.background1, objectName: "a3 coleta f" });
+s.addNotes("O que medir (2 min). Cinco dimensões. A mais importante é qualidade: erros por 100 linhas e, principalmente, os que só " +
+  "aparecem depois do cadastro, porque esses custam dinheiro. A coleta é barata: duas semanas de registro e uma amostra " +
+  "reconferida. Esses números viram a meta do piloto.");
 
-// ================================================================ 6. o que o PDF ensina
-s = conteudo("01 · DISCOVERY", "O próprio PDF de exemplo já mostra onde a automação ingênua erra", "Discovery");
-const armadilhas = [
-  ["Erro de digitação", "JAT-02 Grade 2 = R$ 1.389,00 no meio de valores perto de R$ 13 mil"],
-  ["Errata", "CAM-01 couro: o valor impresso na p. 2 está errado; vale o da p. 4"],
-  ["Promoção com data", "ALE-65 Freijó: R$ 1.390 até 31/01, depois volta a R$ 1.650"],
-  ["Saindo de linha", "QUA-45 Travertino: pedidos só até 31/03/2027"],
-  ["Sem preço", "“—” e “sob consulta” não podem virar zero"],
-  ["Nome só na 1ª linha", "inclusive quando a tabela continua na página seguinte"],
-  ["Três layouts", "grade de preços, cards com pontilhado e uma página escaneada e torta"],
-  ["Variação composta", "Cadeira Sálvia: madeira × tecido"],
+// ================================================================ 5. o PDF mostra os riscos
+s = conteudo("01 · DISCOVERY", "O próprio PDF do case mostra onde uma automação ingênua erraria", "Discovery");
+marca(s, W - M - 0.32, 0.42, 0.32);
+const recortes = [
+  ["pdf_jat02.png", "Erro de digitação", "JAT-02 Grade 2 = 1.389,00 no meio de valores de R$ 13 mil"],
+  ["pdf_erratas.png", "Errata no fim do documento", "vale sobre o valor impresso na página 2"],
+  ["pdf_promocao.png", "Promoção com data", "preço riscado e promocional até 31/01"],
+  ["pdf_sob_consulta.png", "Sem preço", "“sob consulta” e “—” não podem virar zero"],
+  ["pdf_escaneada.png", "Página escaneada e torta", "precisa de OCR e conferência"],
+  ["pdf_nome_herdado.png", "Nome só na 1ª linha", "a tabela continua na página seguinte"],
 ];
-armadilhas.forEach(([t, d], i) => {
-  const col = i % 2, lin = Math.floor(i / 2);
-  const x = M + col * 6.15, y = 1.95 + lin * 1.2;
-  quadro(s, x, y + 0.05, 0.42, String(i + 1), i === 0 ? C.accent1 : C.text1, C.background1, 12);
-  txt(s, t, { x: x + 0.65, y, w: 5.3, h: 0.38, fontSize: 16, bold: true, color: C.text1 });
-  txt(s, d, { x: x + 0.65, y: y + 0.4, w: 5.3, h: 0.6, fontSize: 14, color: C.text2 });
+recortes.forEach(([arq, t, d], i) => {
+  const col = i % 3, lin = Math.floor(i / 3);
+  const x = M + col * 4.1, y = 1.9 + lin * 2.55, cw = 3.85, ch = 1.5;
+  ret(s, x, y, cw, ch, HEX.lt2, `a${i + 1} r${i} fundo`);
+  const png = require("fs").readFileSync(IMG(arq)), pw = png.readUInt32BE(16), ph = png.readUInt32BE(20);
+  let w = cw - 0.2, h = (w * ph) / pw;
+  if (h > ch - 0.2) { h = ch - 0.2; w = (h * pw) / ph; }
+  s.addImage({ path: IMG(arq), x: x + (cw - w) / 2, y: y + (ch - h) / 2, w, h, objectName: `a${i + 1} r${i} img`, altText: t });
+  txt(s, t, { x, y: y + ch + 0.12, w: cw, h: 0.35, fontSize: 15, bold: true, color: i === 0 ? C.accent1 : C.text1, objectName: `a${i + 1} r${i} t` });
+  txt(s, d, { x, y: y + ch + 0.47, w: cw, h: 0.4, fontSize: 13, color: C.text2, objectName: `a${i + 1} r${i} d` });
 });
-s.addNotes("O que o PDF ensina (2 min). Tratei o PDF como parte do discovery. Ele tem pelo menos oito armadilhas, e cada " +
-  "uma é um tipo de erro que acontece com tabela real. Uma automação que só extrai texto erraria várias delas em silêncio: " +
-  "cadastraria R$ 1.389, ignoraria a errata e trataria “sob consulta” como vazio. Cada armadilha virou uma regra e um teste no protótipo.");
+s.addNotes("O que o PDF ensina (2 min). Tratei o PDF como parte do discovery. Ele tem pelo menos oito armadilhas, e cada uma é " +
+  "um tipo de erro que acontece com tabela real. Uma extração ingênua cadastraria R$ 1.389, ignoraria a errata que está no fim " +
+  "do documento e trataria “sob consulta” como vazio. Fora essas seis, ainda tem o traço em Grade 4, a variação composta " +
+  "(madeira × tecido) e um item que sai de linha. Cada uma virou uma regra e um teste automatizado no protótipo.");
 
-// ================================================================ 7. desenho
+// ================================================================ 6. fluxo
 pres.addSection({ title: "Solução" });
-s = conteudo("02 · DESENHO DA SOLUÇÃO", "O fluxo: a máquina lê e confere, a pessoa só entra nas exceções", "Solução");
-// faixas
-txt(s, "MÁQUINA", { x: M, y: 2.05, w: 1.2, h: 0.3, fontSize: 10, bold: true, color: C.text2, charSpacing: 2 });
-txt(s, "PESSOA", { x: M, y: 5.25, w: 1.2, h: 0.3, fontSize: 10, bold: true, color: C.accent1, charSpacing: 2 });
-s.addShape(pres.shapes.LINE, { x: M, y: 4.95, w: W - 2 * M, h: 0, line: { color: HEX.accent4, width: 1, dashType: "dash" } });
+s = conteudo("02 · DESENHO DA SOLUÇÃO", "A máquina lê e confere; a pessoa só entra nas exceções", "Solução");
+marca(s, W - M - 0.32, 0.42, 0.32);
+txt(s, "MÁQUINA", { x: M, y: 1.95, w: 1.5, h: 0.3, fontSize: 10, bold: true, color: C.accent3, charSpacing: 3 });
+txt(s, "PESSOA", { x: M, y: 5.05, w: 1.5, h: 0.3, fontSize: 10, bold: true, color: C.accent1, charSpacing: 3 });
+s.addShape(pres.shapes.LINE, { x: M, y: 4.85, w: W - 2 * M, h: 0, line: { color: HEX.accent4, width: 1, dashType: "dash" } });
 const nos = [
-  { x: 0.6, t: "PDF do fornecedor", d: "e-mail ou upload", cor: C.background2, ct: C.text1 },
-  { x: 2.95, t: "Leitura", d: "texto do PDF + OCR local na página escaneada", cor: C.background2, ct: C.text1 },
-  { x: 5.3, t: "IA (Claude)", d: "lê qualquer layout; devolve JSON no formato fixo", cor: C.accent1, ct: C.background1 },
-  { x: 7.65, t: "Regras", d: "errata, escada de grades, faixa, duplicados, completude", cor: C.text1, ct: C.background1 },
-  { x: 10.0, t: "Planilha / ERP", d: "aprovado automaticamente", cor: C.background2, ct: C.text1 },
+  ["PDF do fornecedor", "e-mail ou upload", HEX.lt2, C.text1],
+  ["Leitura", "texto do PDF + OCR local na página escaneada", HEX.lt2, C.text1],
+  ["IA (Claude)", "lê qualquer layout e devolve JSON num formato fixo", HEX.accent1, C.background1],
+  ["Regras", "errata, escada de grades, faixa, duplicados, completude", HEX.dk1, C.background1],
+  ["Planilha / ERP", "o que foi aprovado segue direto", HEX.lt2, C.text1],
 ];
-nos.forEach((n) => {
-  caixa(s, n.x, 2.45, 2.15, 1.85, n.cor);
-  txt(s, n.t, { x: n.x + 0.2, y: 2.6, w: 1.8, h: 0.45, fontSize: 16, bold: true, color: n.ct });
-  txt(s, n.d, { x: n.x + 0.2, y: 3.1, w: 1.8, h: 1.1, fontSize: 12, color: n.ct });
+nos.forEach(([t, d, f, ct], i) => {
+  const x = M + i * 2.42;
+  ret(s, x, 2.35, 2.2, 1.95, f, `a${i + 1} no${i}`);
+  txt(s, t, { x: x + 0.2, y: 2.5, w: 1.85, h: 0.45, fontSize: 16, bold: true, color: ct, objectName: `a${i + 1} no${i} t` });
+  txt(s, d, { x: x + 0.2, y: 3.0, w: 1.85, h: 1.15, fontSize: 13, color: ct, objectName: `a${i + 1} no${i} d` });
+  if (i < 4) seta(s, x + 2.2, 3.32, x + 2.42, 3.32, HEX.dk1, `a${i + 2} no${i} s`);
 });
-[2.75, 5.1, 7.45, 9.8].forEach((x) => seta(s, x, 3.37, x + 0.2, 3.37, C.text1));
-// pessoa
-caixa(s, 7.65, 5.25, 4.5, 1.5, C.background2);
-quadro(s, 7.85, 5.45, 0.42, "!", C.accent1, C.background1, 14);
-txt(s, "Fila de revisão", { x: 8.45, y: 5.45, w: 3.5, h: 0.42, fontSize: 16, bold: true, color: C.text1, valign: "middle" });
-txt(s, "motivo + sugestão + página do PDF; decisão registrada com quem e quando", { x: 7.85, y: 5.95, w: 4.1, h: 0.7,
-  fontSize: 12, color: C.text2 });
-seta(s, 8.7, 4.3, 8.7, 5.2, C.accent1);
-seta(s, 12.15, 6.0, 12.45, 6.0, C.text1);
-s.addShape(pres.shapes.LINE, { x: 12.45, y: 4.3, w: 0, h: 1.7, flipV: true, line: { color: HEX.dk1, width: 1.5, endArrowType: "triangle" } });
-txt(s, "Dupla leitura: onde IA e regras concordam, a confiança sobe; onde discordam, vai para a fila.", {
-  x: 0.6, y: 5.75, w: 6.6, h: 0.9, fontSize: 14, italic: true, color: C.text2 });
-s.addNotes("Desenho (2,5 min). Em cima, a máquina; embaixo, a pessoa. A IA entra num ponto só: ler o documento, porque é ali " +
-  "que a variedade de layouts mata qualquer regra fixa. Ela devolve um JSON num formato fixo e não corrige nada. " +
-  "Quem confere são regras explícitas e auditáveis. O que as regras não conseguem aprovar vai para a fila da pessoa, " +
-  "com o motivo e a página do PDF. Quando tenho as duas leituras, IA e regras, comparo: concordância aumenta a confiança, " +
-  "divergência vira caso de revisão.");
+ret(s, 7.86, 5.1, 4.6, 1.6, HEX.lt2, "a6 fila");
+num(s, 8.06, 5.3, "!", "a6 fila n", HEX.accent1);
+txt(s, "Fila de revisão", { x: 8.66, y: 5.3, w: 3.6, h: 0.42, fontSize: 16, bold: true, color: C.text1, valign: "middle", objectName: "a6 fila t" });
+txt(s, "motivo + sugestão + trecho do PDF marcado; decisão registrada com quem e quando", { x: 8.06, y: 5.85, w: 4.2, h: 0.75, fontSize: 13, color: C.text2, objectName: "a6 fila d" });
+seta(s, 9.2, 4.3, 9.2, 5.08, HEX.accent1, "a6 seta desce");
+seta(s, 11.4, 5.08, 11.4, 4.32, HEX.dk1, "a7 seta sobe");
+txt(s, "Dupla leitura: onde IA e regras concordam, a confiança sobe; onde discordam, vira caso na fila.",
+  { x: M, y: 5.4, w: 6.7, h: 0.9, fontSize: 15, italic: true, color: C.text2, objectName: "a7 dupla" });
+s.addNotes("Desenho (2,5 min). Em cima a máquina, embaixo a pessoa. A IA entra num ponto só: ler o documento, porque é ali que " +
+  "a variedade de layouts derruba qualquer regra fixa. Ela devolve um JSON num formato fixo e não corrige nada. Quem confere são " +
+  "regras explícitas e auditáveis. O que as regras não aprovam vai para a fila da pessoa, com motivo e o trecho do PDF. Quando " +
+  "tenho as duas leituras, comparo: concordância aumenta a confiança, divergência vira caso. Sem chave de API o protótipo " +
+  "roda só com regras e OCR, de graça.");
 
-// ================================================================ 8. ia x pessoa
+// ================================================================ 7. IA x regras x pessoa
 s = conteudo("02 · DESENHO DA SOLUÇÃO", "Onde entra a IA, onde entram as regras e onde entra a pessoa", "Solução");
+marca(s, W - M - 0.32, 0.42, 0.32);
 const colunas = [
-  ["IA", C.accent1, ["Ler tabelas de qualquer layout", "Ler página escaneada", "Repetir o nome do produto nas linhas", "Separar errata, promoção e “sob consulta”"]],
-  ["Regras", C.text1, ["Aplicar errata e guardar o valor original", "Checar a escada Grade 1 → Couro", "Garantir que todo código do PDF virou linha", "Recusar preço zero, duplicado ou fora da faixa"]],
-  ["Pessoa", C.text2, ["Decidir os casos Alta (bloqueiam o cadastro)", "Conferir OCR e “sob consulta”", "Falar com o fornecedor quando precisa", "Aprovar o fornecedor novo na 1ª vez"]],
+  ["IA", HEX.accent1, ["Ler tabelas de qualquer layout", "Ler página escaneada", "Repetir o nome do produto nas linhas", "Separar errata, promoção e “sob consulta”"]],
+  ["Regras", HEX.dk1, ["Aplicar errata e guardar o valor original", "Checar a escada Grade 1 → Couro", "Garantir que todo código do PDF virou linha", "Recusar zero, duplicado e preço fora da faixa"]],
+  ["Pessoa", HEX.dk2, ["Decidir os casos Alta (bloqueiam o cadastro)", "Conferir OCR e “sob consulta”", "Falar com o fornecedor quando precisa", "Aprovar o fornecedor novo na 1ª vez"]],
 ];
 colunas.forEach(([t, cor, itens], i) => {
   const x = M + i * 4.1;
-  caixa(s, x, 1.95, 3.85, 0.7, cor);
-  txt(s, t, { x: x + 0.3, y: 1.95, w: 3.3, h: 0.7, fontSize: 20, bold: true, color: C.background1, valign: "middle" });
-  caixa(s, x, 2.65, 3.85, 3.0);
+  ret(s, x, 1.95, 3.85, 0.7, cor, `a${i + 1} col${i}`);
+  txt(s, t, { x: x + 0.3, y: 1.95, w: 3.3, h: 0.7, fontSize: 20, bold: true, color: C.background1, valign: "middle", objectName: `a${i + 1} col${i} t` });
+  ret(s, x, 2.65, 3.85, 3.05, HEX.lt2, `a${i + 1} col${i} f`);
   txt(s, itens.map((it, j) => ({ text: it, options: { bullet: true, breakLine: j < itens.length - 1 } })), {
-    x: x + 0.3, y: 2.9, w: 3.35, h: 2.6, fontSize: 15, color: C.text1, paraSpaceAfter: 8 });
+    x: x + 0.3, y: 2.9, w: 3.35, h: 2.7, fontSize: 15, color: C.text1, paraSpaceAfter: 8, objectName: `a${i + 1} col${i} l` });
 });
 txt(s, [
   { text: "Regra de ouro: ", options: { bold: true, color: HEX.accent1 } },
   { text: "a IA copia o que está impresso e nunca “conserta” um preço. Se ela errar, o erro aparece na fila em vez de entrar no sistema.", options: { color: HEX.dk1 } },
-], { x: M, y: 5.95, w: W - 2 * M, h: 0.7, fontSize: 16 });
-s.addNotes("IA, regras e pessoa (2 min). Divisão de trabalho clara. A IA faz o que regra fixa não faz bem: entender layout " +
-  "novo e imagem. As regras fazem o que precisa ser auditável e repetível. A pessoa fica com julgamento: o que bloqueia, " +
-  "o que exige falar com o fornecedor. A regra de ouro é a que dá segurança para escalar.");
+], { x: M, y: 6.0, w: W - 2 * M, h: 0.75, fontSize: 16, objectName: "a4 regra" });
+s.addNotes("IA, regras e pessoa (2 min). A IA faz o que regra fixa não faz bem: entender layout novo e imagem. As regras fazem o " +
+  "que precisa ser auditável e repetível. A pessoa fica com o julgamento: o que bloqueia e o que exige falar com o fornecedor. " +
+  "A regra de ouro é o que dá segurança para escalar para dezenas de fornecedores.");
 
-// ================================================================ 9. protótipo tela
+// ================================================================ 8. demo em vídeo
 pres.addSection({ title: "Protótipo" });
-s = conteudo("03 · PROTÓTIPO", "A tela do conferente: só os casos que precisam de alguém", "Protótipo");
-s.addImage({ path: IMG_TELA, x: M, y: 1.9, w: 8.4, h: 8.4 * 692 / 1220, altText: "Tela de conferência com a fila de revisão",
-  objectName: "captura da tela" });
-const callouts = [
-  ["Sobe o PDF", "ou usa o exemplo; escolhe ler com IA, só regras ou os dois"],
-  ["Indicadores", "linhas extraídas, % aprovado automaticamente, casos abertos"],
-  ["Caso a caso", "o motivo, a sugestão e a página do PDF ao lado, sem abrir o arquivo"],
-  ["Decisão rastreável", "aprovar, corrigir, pedir ao fornecedor; fica no log com o responsável"],
+s = conteudo("03 · PROTÓTIPO", "Do PDF à fila zerada em menos de um minuto", "Protótipo");
+marca(s, W - M - 0.32, 0.42, 0.32);
+const vw = 8.7, vh = vw * 900 / 1440;
+ret(s, M, 1.85, vw, vh, HEX.lt1, "video moldura", { line: { color: HEX.accent4, width: 0.75 },
+  shadow: { type: "outer", blur: 14, offset: 4, angle: 90, color: "000000", opacity: 0.18 } });
+s.addMedia({ type: "video", path: path.join(D, "demo_plataforma.mp4"), cover: "data:image/png;base64," + require("fs").readFileSync(IMG("02_leitura.png")).toString("base64"), x: M, y: 1.85, w: vw, h: vh, objectName: "video demo" });
+const passos = [
+  ["Sobe o PDF", "as páginas são lidas; a escaneada passa por OCR"],
+  ["Vê os números", "linhas, % automático, casos, correções"],
+  ["Decide caso a caso", "com o trecho do PDF marcado; atalhos de teclado"],
+  ["Baixa a planilha", "com cada decisão registrada no log"],
 ];
-callouts.forEach(([t, d], i) => {
-  const y = 1.95 + i * 1.15;
-  quadro(s, 9.35, y, 0.42, String(i + 1), C.text1, C.background1, 12);
-  txt(s, t, { x: 9.95, y: y - 0.02, w: 2.8, h: 0.4, fontSize: 15, bold: true, color: C.text1 });
-  txt(s, d, { x: 9.95, y: y + 0.38, w: 2.8, h: 0.7, fontSize: 12, color: C.text2 });
+passos.forEach(([t, d], i) => {
+  const y = 1.95 + i * 1.3;
+  num(s, 9.75, y, i + 1, `a${i + 1} passo${i} n`);
+  txt(s, t, { x: 10.35, y: y - 0.02, w: 2.4, h: 0.4, fontSize: 16, bold: true, color: C.text1, objectName: `a${i + 1} passo${i} t` });
+  txt(s, d, { x: 10.35, y: y + 0.4, w: 2.4, h: 0.75, fontSize: 13, color: C.text2, objectName: `a${i + 1} passo${i} d` });
 });
-s.addNotes("Protótipo, a tela (2 min). Aqui faço a demo ao vivo se der tempo: subo o PDF, mostro os indicadores e abro o caso " +
-  "do JAT-02. A regra mostra os vizinhos, sugere R$ 13.890 e exibe a página do PDF. Eu escolho corrigir, coloco meu nome, " +
-  "e a decisão vai para o log. A fila cai de 6 para 5.");
+s.addNotes("Demo (3 min). Se a internet ajudar, faço ao vivo no link publicado; se não, este vídeo mostra o mesmo fluxo com o " +
+  "PDF do case: a leitura página a página, a página escaneada indo para o OCR, os números, e a fila. Corrijo o JAT-02 com a " +
+  "sugestão, peço cotação ao fornecedor nos dois “sob consulta” e aprovo os três casos de OCR. A fila zera e a planilha sai " +
+  "com as decisões.");
 
-// ================================================================ 10. planilha
-s = conteudo("03 · PROTÓTIPO", "A planilha: produto, variação e preço, com o porquê de cada exceção", "Protótipo");
-const cab = ["Código", "Produto", "Variação", "Preço (R$)", "Status", "Revisar?", "Motivo / registro"];
-const amostra = [
-  ["JAT-01", "Sofá Jatobá", "2 lugares · Grade 1", "9.870,00", "OK", "Não", ""],
-  ["JAT-02", "Sofá Jatobá", "3 lugares · Grade 2", "1.389,00", "OK", "Sim", "Quebra a ordem das grades. Sugestão: 13.890,00"],
-  ["CAM-01", "Poltrona Cambará", "Couro", "7.940,00", "OK", "Não", "Errata aplicada (impresso: 7.490,00)"],
-  ["CAM-01", "Poltrona Cambará", "Grade 4", "—", "Indisponível", "Não", "“—” no PDF"],
-  ["ALE-65", "Banqueta Alecrim", "65 cm · Freijó", "1.650,00", "OK", "Não", "Promo 1.390,00 até 31/01/2027"],
-  ["IPE-01", "Sofá Ipê", "Módulo de canto · Couro", "—", "Sob consulta", "Sim", "Pedir cotação ao fornecedor"],
+// ================================================================ 9. a fila
+s = conteudo("03 · PROTÓTIPO", "A tela do conferente mostra o problema no lugar exato do PDF", "Protótipo");
+marca(s, W - M - 0.32, 0.42, 0.32);
+const fx = M, fy = 1.8, fw = 8.7, fh = fw * 900 / 1440, k = fw / 1440;
+imagem(s, IMG("04_caso_jat02.png"), fx, fy, fw, fh, "a1 tela fila", "Fila de revisão com o caso JAT-02");
+const pontos = [
+  [218, 120, "A fila", "6 casos agrupados por problema, o bloqueante primeiro"],
+  [820, 178, "O motivo e a sugestão", "“quebra a ordem das grades; provável 13.890,00”"],
+  [760, 540, "O PDF marcado na célula", "zoom automático no valor lido; dá para arrastar"],
+  [1255, 470, "Os valores da linha", "a barra vermelha quebra a escada; o tracejado é a sugestão"],
+  [405, 832, "A decisão", "aprovar, corrigir, pedir ao fornecedor ou excluir; teclas A, C, F, X"],
 ];
-const corLinha = (r) => (r[5] === "Sim" ? (r[0] === "JAT-02" ? "FBE1DE" : "FFF4D6") : HEX.lt1);
-s.addTable([
-  cab.map((c) => ({ text: c, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk1 } } })),
-  ...amostra.map((r) => r.map((c, j) => ({ text: c, options: { color: HEX.dk1, fill: { color: j < 6 ? corLinha(r) : HEX.lt1 },
-    align: j === 3 ? "right" : "left" } }))),
-], { x: M, y: 1.95, w: W - 2 * M, colW: [0.95, 1.85, 2.4, 1.2, 1.35, 0.95, 3.43], fontSize: 12, fontFace: "Calibri",
-  rowH: 0.42, valign: "middle", border: { type: "solid", pt: 0.5, color: HEX.accent4 }, margin: 0.06 });
-const abas = [["Preços", "uma linha por variação, 23 colunas"], ["Revisão", "a fila do conferente, com decisão"],
-  ["Resumo", "metadados e números"], ["Condições", "IPI, grades, erratas"], ["Log", "auditoria passo a passo"]];
-abas.forEach(([t, d], i) => {
-  const x = M + i * 2.46;
-  caixa(s, x, 5.3, 2.3, 1.3);
-  txt(s, t, { x: x + 0.2, y: 5.45, w: 1.9, h: 0.4, fontSize: 15, bold: true, color: C.text1 });
-  txt(s, d, { x: x + 0.2, y: 5.85, w: 1.9, h: 0.65, fontSize: 12, color: C.text2 });
+pontos.forEach(([px, py, t, d], i) => {
+  num(s, fx + px * k - 0.17, fy + py * k - 0.17, i + 1, `a${i + 2} ponto${i}`, HEX.accent1, 0.34);
+  const y = 1.85 + i * 1.02;
+  num(s, 9.75, y, i + 1, `a${i + 2} leg${i} n`, HEX.accent1, 0.34);
+  txt(s, t, { x: 10.25, y: y - 0.04, w: 2.5, h: 0.38, fontSize: 15, bold: true, color: C.text1, objectName: `a${i + 2} leg${i} t` });
+  txt(s, d, { x: 10.25, y: y + 0.32, w: 2.5, h: 0.62, fontSize: 12, color: C.text2, objectName: `a${i + 2} leg${i} d` });
 });
-s.addNotes("A planilha (1,5 min). As três primeiras colunas são o que o e-mail pediu: produto, variação e preço. O resto é o " +
-  "que torna a planilha confiável: status em vez de zero, o motivo de cada revisão, o valor antes da errata, a promoção " +
-  "com data e a coluna de preço com IPI, que é fórmula. Vermelho bloqueia, amarelo é conferir.");
+s.addNotes("A fila (2 min). Esta é a tela que substitui a conferência linha a linha. À esquerda os casos, o bloqueante primeiro. " +
+  "No caso aberto: o motivo em português, a sugestão, e o PDF original com zoom direto na célula. Ao lado, os cinco valores da " +
+  "linha: dá para ver na hora que o 1.389 quebra a escada. A decisão é um clique ou uma tecla, e fica registrada com o nome de " +
+  "quem decidiu.");
 
-// ================================================================ 11. resultados
-s = conteudo("03 · PROTÓTIPO", "Resultado no PDF de exemplo: 8 armadilhas tratadas, 11 testes passando", "Protótipo");
-const casos = [
-  ["ALTA", "JAT-02 · Grade 2", "R$ 1.389,00 quebra a escada; sugestão R$ 13.890,00"],
-  ["MÉDIA", "IPE-01 · Couro", "“sob consulta”: pedir cotação"],
-  ["MÉDIA", "ARD-160 · Laca colorida", "“sob consulta”: pedir cotação"],
-  ["MÉDIA", "JUC-01 · 5 variações", "página escaneada: conferir nome e valores"],
-  ["MÉDIA", "JUC-01 · Grade 4", "célula vazia no scan: confirmar “—”"],
-  ["MÉDIA", "CAL-01 · 2 acabamentos", "página escaneada: conferir nome e valores"],
-];
-txt(s, "Fila de revisão gerada", { x: M, y: 1.95, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.text1 });
-casos.forEach(([p, c, d], i) => {
-  const y = 2.45 + i * 0.68;
-  caixa(s, M, y, 7.2, 0.58, i === 0 ? "FBE1DE" : C.background2);
-  txt(s, p, { x: M + 0.2, y, w: 0.9, h: 0.58, fontSize: 11, bold: true, color: i === 0 ? C.accent1 : C.text2, valign: "middle" });
-  txt(s, c, { x: M + 1.1, y, w: 2.4, h: 0.58, fontSize: 13, bold: true, color: C.text1, valign: "middle" });
-  txt(s, d, { x: M + 3.5, y, w: 3.6, h: 0.58, fontSize: 12, color: C.text2, valign: "middle" });
+// ================================================================ 10. documento + planilha + números
+s = conteudo("03 · PROTÓTIPO", "Cada preço da planilha aponta para o lugar de onde saiu no PDF", "Protótipo");
+marca(s, W - M - 0.32, 0.42, 0.32);
+const iw = 5.5, ih = iw * 900 / 1440, x2 = W - M - iw;
+imagem(s, IMG("09_documento.png"), M, 1.8, iw, ih, "a1 doc", "Documento com as caixas do que foi lido");
+imagem(s, IMG("11_planilha.png"), x2, 1.8, iw, ih, "a2 planilha", "Planilha com prévia do trecho do PDF");
+txt(s, "Documento em “raio-x”: cada caixa é um preço lido; a cor diz se foi aprovado, se precisa revisar ou se você já decidiu.",
+  { x: M, y: 1.8 + ih + 0.12, w: iw, h: 0.55, fontSize: 12.5, color: C.text2, objectName: "a1 doc leg" });
+txt(s, "Planilha com filtros (revisar, sob consulta, errata, promoção, OCR); ao passar o mouse, aparece o trecho do PDF.",
+  { x: x2, y: 1.8 + ih + 0.12, w: iw, h: 0.55, fontSize: 12.5, color: C.text2, objectName: "a2 planilha leg" });
+const res = [["24/24", "códigos do PDF extraídos"], ["3/3", "erratas aplicadas, valor original guardado"], ["14", "testes automatizados"], ["~US$ 0,30", "custo estimado de IA por tabela"]];
+res.forEach(([n, d], i) => {
+  const x = M + i * 3.07;
+  txt(s, n, { x, y: 6.05, w: 2.9, h: 0.45, fontSize: 24, color: i === 3 ? C.accent1 : C.text1, fontFace: "Arial", objectName: `a3 res${i} n` });
+  txt(s, d, { x, y: 6.52, w: 2.9, h: 0.35, fontSize: 12, color: C.text2, objectName: `a3 res${i} d` });
 });
-const nums = [["24/24", "códigos do PDF extraídos"], ["3/3", "erratas aplicadas"], ["~US$ 0,30", "custo estimado de IA por tabela de 5 páginas"]];
-nums.forEach(([n, d], i) => {
-  const y = 1.95 + i * 1.55;
-  txt(s, n, { x: 8.4, y, w: 4.3, h: 0.8, fontSize: 40, color: i === 2 ? C.accent1 : C.text1, fontFace: "Arial" });
-  txt(s, d, { x: 8.4, y: y + 0.82, w: 4.3, h: 0.5, fontSize: 14, color: C.text2 });
-});
-s.addNotes("Resultados (1,5 min). Seis casos, um bloqueante. Os outros cinco são o que eu quero que uma pessoa olhe: preço " +
-  "sob consulta e a página escaneada. Sem a IA, o OCR local já lê os valores certos, mas perde acentos, então mando " +
-  "conferir. Com a IA ligada, as duas leituras concordam e esses casos caem. O custo de IA é estimado em centavos de dólar por tabela.");
+s.addNotes("Documento e planilha (1,5 min). Duas formas de auditar. No documento, cada preço lido vira uma caixa por cima do PDF. " +
+  "Na planilha, ao passar o mouse, aparece o trecho do PDF de onde o valor saiu. A planilha baixada tem cinco abas: preços, " +
+  "revisão, resumo, condições e log. O custo de IA é estimativa, centavos de dólar por tabela; sem chave, roda só com regras.");
 
-// ================================================================ 12. próximos passos
+// ================================================================ 11. piloto
 pres.addSection({ title: "Fechamento" });
 s = conteudo("PRÓXIMOS PASSOS", "Um piloto de 90 dias, medido contra a linha de base", "Fechamento");
+marca(s, W - M - 0.32, 0.42, 0.32);
 const fases = [
   ["Dias 1–15", "Discovery", ["Shadowing e entrevistas", "Linha de base de tempo e erro", "1 PDF de cada fornecedor"]],
-  ["Dias 15–45", "Piloto paralelo", ["3 fornecedores de maior volume", "Máquina e pessoa em paralelo", "Comparar erro a erro"]],
-  ["Dias 45–90", "Produção assistida", ["Importação direta no ERP / VTEX", "Comparar com a tabela anterior", "Caixa de e-mail lida automaticamente"]],
+  ["Dias 15–45", "Piloto em paralelo", ["3 fornecedores de maior volume", "Máquina e pessoa fazendo o mesmo", "Comparar erro a erro"]],
+  ["Dias 45–90", "Produção assistida", ["Importação direta no ERP / VTEX", "Comparar com a tabela anterior", "Caixa de e-mail lida sozinha"]],
 ];
 fases.forEach(([quando, t, itens], i) => {
   const x = M + i * 4.1;
-  txt(s, quando, { x, y: 1.95, w: 3.8, h: 0.35, fontSize: 12, bold: true, color: C.accent1, charSpacing: 1 });
-  s.addShape(pres.shapes.LINE, { x, y: 2.4, w: 3.85, h: 0, line: { color: HEX.dk1, width: 2 } });
-  quadro(s, x, 2.25, 0.3, "", C.text1);
-  txt(s, t, { x, y: 2.7, w: 3.8, h: 0.5, fontSize: 20, bold: true, color: C.text1 });
+  txt(s, quando, { x, y: 1.95, w: 3.8, h: 0.35, fontSize: 12, bold: true, color: C.accent1, charSpacing: 1, objectName: `a${i + 1} fase${i} q` });
+  ret(s, x, 2.4, 3.85, 0.04, HEX.dk1, `a${i + 1} fase${i} l`);
+  ret(s, x, 2.27, 0.3, 0.3, HEX.dk1, `a${i + 1} fase${i} m`);
+  txt(s, t, { x, y: 2.75, w: 3.8, h: 0.5, fontSize: 20, bold: true, color: C.text1, objectName: `a${i + 1} fase${i} t` });
   txt(s, itens.map((it, j) => ({ text: it, options: { bullet: true, breakLine: j < itens.length - 1 } })), {
-    x, y: 3.3, w: 3.7, h: 1.6, fontSize: 15, color: C.text2, paraSpaceAfter: 6 });
+    x, y: 3.35, w: 3.7, h: 1.6, fontSize: 15, color: C.text2, paraSpaceAfter: 6, objectName: `a${i + 1} fase${i} i` });
 });
-caixa(s, M, 5.2, W - 2 * M, 1.45, C.text1);
-txt(s, "Critérios de sucesso do piloto (a confirmar com a linha de base)", { x: M + 0.35, y: 5.35, w: 11, h: 0.4,
-  fontSize: 15, bold: true, color: C.background1 });
+ret(s, M, 5.25, W - 2 * M, 1.45, HEX.dk1, "a4 crit");
+txt(s, "Critérios de sucesso do piloto (a confirmar com a linha de base)", { x: M + 0.35, y: 5.4, w: 11, h: 0.4, fontSize: 15, bold: true, color: C.background1, objectName: "a4 crit t" });
 txt(s, "zero erro de preço chegando ao cadastro  ·  pelo menos 80% das linhas sem toque humano  ·  tempo por tabela reduzido a uma fração do atual",
-  { x: M + 0.35, y: 5.8, w: W - 2 * M - 0.7, h: 0.7, fontSize: 15, color: C.accent4 });
-s.addNotes("Próximos passos (1,5 min). Eu não colocaria isso direto em produção. Primeiro a linha de base; depois um piloto em " +
-  "paralelo com os três fornecedores de maior volume, com a máquina e a pessoa fazendo o mesmo trabalho, para comparar " +
-  "erro a erro. Só então integração com ERP e VTEX. As metas finais saem da linha de base, não de um número inventado agora.");
+  { x: M + 0.35, y: 5.85, w: W - 2 * M - 0.7, h: 0.7, fontSize: 15, color: C.accent4, objectName: "a4 crit d" });
+s.addNotes("Próximos passos (1,5 min). Eu não colocaria direto em produção. Primeiro a linha de base; depois um piloto em paralelo " +
+  "com os três fornecedores de maior volume, máquina e pessoa fazendo o mesmo trabalho, comparando erro a erro. Só então a " +
+  "integração com ERP e VTEX. As metas finais saem da linha de base, não de um número inventado agora.");
 
-// ================================================================ 13. encerramento
-s = pres.addSlide({ masterName: "CAPA", sectionTitle: "Fechamento" });
-txt(s, "ENTREGÁVEIS", { x: M, y: 0.7, w: 6, h: 0.35, fontSize: 11, bold: true, color: C.accent3, charSpacing: 3 });
-const ent = [
-  ["Planilha", "tabela_precos_oficina_modelo_moveis_n27.xlsx"],
-  ["Código", "repositório no GitHub com README, testes e a tela"],
-  ["Apresentação", "este material"],
-];
+// ================================================================ 12. encerramento
+s = pres.addSlide({ masterName: "ESCURO", sectionTitle: "Fechamento" });
+marca(s, M, 0.7, 0.32, true);
+txt(s, "TESTE VOCÊ MESMO", { x: M + 0.5, y: 0.74, w: 6, h: 0.3, fontSize: 10.5, bold: true, color: C.accent3, charSpacing: 3 });
+txt(s, URL_APP || URL_GIT, { x: M, y: 1.45, w: 12, h: 0.8, fontSize: URL_APP ? 34 : 24, color: C.background1, fontFace: "Arial",
+  hyperlink: { url: "https://" + (URL_APP || URL_GIT) }, objectName: "a1 link" });
+txt(s, URL_APP ? `Código, testes e README: ${URL_GIT}` : "Código, testes, README e instruções para rodar localmente",
+  { x: M, y: 2.3, w: 12, h: 0.4, fontSize: 15, color: C.accent4, objectName: "a1 git" });
+const ent = [["Planilha", "tabela_precos_oficina_modelo_moveis_n27.xlsx"], ["Plataforma", "leitura, fila de revisão, documento e planilha"], ["Apresentação", "este material, com notas"]];
 ent.forEach(([t, d], i) => {
-  const y = 1.3 + i * 0.85;
-  quadro(s, M, y, 0.42, String(i + 1), C.background1, C.text1, 12);
-  txt(s, t, { x: M + 0.65, y: y - 0.02, w: 3, h: 0.45, fontSize: 18, bold: true, color: C.background1, valign: "middle" });
-  txt(s, d, { x: M + 3.0, y: y - 0.02, w: 6.5, h: 0.45, fontSize: 15, color: C.accent4, valign: "middle" });
+  const y = 3.25 + i * 0.68;
+  ret(s, M, y + 0.05, 0.3, 0.3, HEX.lt1, `a2 ent${i} m`);
+  txt(s, t, { x: M + 0.55, y, w: 2.4, h: 0.4, fontSize: 17, bold: true, color: C.background1, valign: "middle", objectName: `a2 ent${i} t` });
+  txt(s, d, { x: M + 3.0, y, w: 8, h: 0.4, fontSize: 15, color: C.accent4, valign: "middle", objectName: `a2 ent${i} d` });
 });
-txt(s, "FERRAMENTAS", { x: M, y: 4.05, w: 6, h: 0.35, fontSize: 11, bold: true, color: C.accent3, charSpacing: 3 });
-txt(s, "Python · pdfplumber · PyMuPDF · RapidOCR (OCR local) · Claude API com saída em JSON Schema · openpyxl · Streamlit · pytest · Claude Code",
-  { x: M, y: 4.5, w: 11.5, h: 0.8, fontSize: 15, color: C.background1 });
-txt(s, "Obrigado.", { x: M, y: 5.6, w: 8, h: 1.0, fontSize: 44, color: C.background1, fontFace: "Arial" });
-s.addNotes("Encerramento (30 s). Recapitulo os entregáveis e as ferramentas e abro para perguntas. Se perguntarem por que " +
-  "não usei só IA: porque o processo é de preço, e eu preciso que todo número que entra no sistema tenha uma razão auditável.");
+txt(s, "Python · pdfplumber · RapidOCR (OCR local) · Claude API com saída em JSON Schema · regras próprias · openpyxl · FastAPI · HTML/JS com pdf.js · Vercel · pytest · Claude Code",
+  { x: M, y: 5.45, w: 12, h: 0.65, fontSize: 13, color: C.accent3, objectName: "a3 ferramentas" });
+txt(s, "Obrigado.", { x: M, y: 6.2, w: 8, h: 0.8, fontSize: 36, color: C.background1, fontFace: "Arial", objectName: "a3 obrigado" });
+s.addNotes("Encerramento (30 s). O link fica aberto para testar com o PDF do case ou com outro PDF. Se perguntarem por que não " +
+  "usei só IA: porque é um processo de preço, e cada número que entra no sistema precisa de uma razão auditável.");
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
   try {
     const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
     await applyTheme(OUT, THEME);
-  } catch (e) {
-    console.warn("Tema não aplicado (" + e.message + ")");
-  }
+  } catch (e) { console.warn("Tema não aplicado (" + e.message + ")"); }
   console.log("ok:", OUT);
 })();

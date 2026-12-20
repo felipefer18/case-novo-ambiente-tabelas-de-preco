@@ -19,7 +19,13 @@ Este protótipo lê o PDF, monta uma planilha com **produto, variação e preço
 | Fila de conferência humana | **6 casos** (1 bloqueante) |
 | Correções do fornecedor aplicadas | 3 |
 
-Apresentação: [`docs/Apresentacao_Case_Novo_Ambiente.pptx`](docs/Apresentacao_Case_Novo_Ambiente.pptx) (gerada por `docs/gerar_apresentacao.js`)
+**Plataforma online:** _link da Vercel_ (abra e clique em "Usar o PDF do case")
+
+![Fila de revisão com o caso JAT-02](docs/img/04_caso_jat02.png)
+
+Vídeo de 50 s do fluxo completo: [`docs/demo_plataforma.mp4`](docs/demo_plataforma.mp4)
+
+Apresentação: [`docs/Apresentacao_Case_Novo_Ambiente.pptx`](docs/Apresentacao_Case_Novo_Ambiente.pptx) (gerada por `docs/gerar_apresentacao.js` + `docs/animar_apresentacao.py`, com notas do apresentador)
 
 Planilha gerada: [`saida/tabela_precos_oficina_modelo_moveis_n27.xlsx`](saida/tabela_precos_oficina_modelo_moveis_n27.xlsx)
 
@@ -73,19 +79,33 @@ Se a API falhar (sem crédito, sem rede), o sistema segue com as regras e regist
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 # linha de comando: gera a planilha em saida/
 python extrair.py entrada/Case_IA_Tabela_de_Precos_Exemplo.pdf
 
-# tela de conferência (upload, fila de revisão com a página do PDF ao lado, download)
-streamlit run app.py
+# plataforma de conferência em http://localhost:8000
+uvicorn api.index:app --port 8000
 
 # testes: cada armadilha do PDF é um teste
 python -m pytest -q
 ```
 
 Para ligar a IA (opcional), copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.
+
+## A plataforma
+
+| Tela | O que faz |
+|---|---|
+| **Leitura** | Mostra as páginas sendo lidas; a escaneada vai para o OCR. |
+| **Fila de revisão** | Um caso por vez: motivo, sugestão, o PDF original com zoom na célula, os valores da linha num gráfico (a barra que quebra a escada fica em vermelho). Decisão por botão ou tecla (A aprovar, C corrigir, F pedir ao fornecedor, X excluir), com desfazer e nome do responsável. |
+| **Documento** | O PDF inteiro com uma caixa sobre cada preço lido, colorida pelo estado. Clique abre o caso. |
+| **Planilha** | Filtros e busca; ao passar o mouse, aparece o trecho do PDF de onde saiu o valor. |
+| **Condições e registro** | Condições gerais, grades, erratas (antes → depois) e o log. |
+
+O download gera a planilha já com as decisões da fila. A versão online não tem OCR instalado (limite de tamanho
+da Vercel): a página escaneada do PDF do case vem de um cache do OCR feito localmente; um PDF novo escaneado
+mostra um aviso. Rodando localmente, o OCR funciona para qualquer PDF.
 
 ## A planilha
 
@@ -107,7 +127,8 @@ extrator/
   validacao.py   regras de conferência, fila de revisão, decisões humanas
   excel.py       planilha final
   pipeline.py    orquestração e modos
-app.py           tela de conferência (Streamlit)
+api/index.py     API (FastAPI): /api/extrair e /api/planilha
+public/          plataforma web (HTML, CSS e JS, PDF desenhado com pdf.js)
 extrair.py       linha de comando
 tests/           um teste por armadilha do PDF de exemplo
 ```
@@ -124,8 +145,9 @@ tests/           um teste por armadilha do PDF de exemplo
 
 ## Ferramentas
 
-Python 3.11 · pdfplumber (texto e posição) · PyMuPDF (imagem das páginas) · RapidOCR (OCR local, ONNX) ·
-Anthropic API / Claude (leitura com JSON Schema) · openpyxl (planilha) · Streamlit (tela) · pytest.
+Python 3.11 · pdfplumber (texto, posição e imagem das páginas) · RapidOCR (OCR local, ONNX) ·
+Anthropic API / Claude (leitura com JSON Schema) · openpyxl (planilha) · FastAPI · HTML/CSS/JS com pdf.js ·
+Vercel (hospedagem) · pytest · Playwright (vídeo e capturas).
 Desenvolvido com apoio do Claude Code.
 
 *O PDF de exemplo é fictício e foi fornecido pela Novo Ambiente para o case.*
