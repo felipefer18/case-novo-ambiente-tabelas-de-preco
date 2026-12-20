@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conferência de tabelas de preço · Case Novo Ambiente</title>
+  <meta name="description" content="Protótipo: tabela de preço de fornecedor em PDF vira planilha conferida. A IA lê, as regras conferem, a pessoa decide só as exceções.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23111'/%3E%3Crect x='10' y='10' width='6' height='6' fill='%23A21012'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="#" data-acao="inicio" aria-label="Voltar ao início">
+      <span class="marca-quadro" aria-hidden="true"></span>
+      <span>CASE · NOVO AMBIENTE</span>
+    </a>
+    <nav class="topo-links">
+      <span id="statusIA" class="pilula-ia" hidden></span>
+      <a href="https://github.com/felipefer18/case-novo-ambiente-tabelas-de-preco" target="_blank" rel="noopener">Código no GitHub ↗</a>
+    </nav>
+  </header>
+
+  <!-- ===================================================== início -->
+  <main id="telaInicio" class="tela ativa">
+    <section class="hero">
+      <div class="hero-texto">
+        <p class="sobretitulo">Protótipo · Analista de IA e Automação de Processos</p>
+        <h1>Da tabela em PDF<br>ao preço no sistema.</h1>
+        <p class="lead">Envie a tabela de preços de um fornecedor. A máquina lê cada página, confere com regras explícitas e devolve a planilha pronta. Você só olha o que ela não consegue garantir.</p>
+        <div class="acoes">
+          <button class="btn btn-preto btn-grande" data-acao="exemplo">
+            <span class="btn-quadro" aria-hidden="true"></span>Testar com o PDF do case
+          </button>
+          <label class="btn btn-linha btn-grande" for="arquivo">Enviar outro PDF</label>
+          <input type="file" id="arquivo" accept="application/pdf" hidden>
+        </div>
+        <div id="seletorModo" class="modo" hidden>
+          <span class="rotulo-mini">Leitura</span>
+          <label><input type="radio" name="modo" value="auto" checked> Automática</label>
+          <label><input type="radio" name="modo" value="regras"> Só regras</label>
+          <label><input type="radio" name="modo" value="hibrido"> IA + regras</label>
+        </div>
+      </div>
+      <label class="soltar" id="zonaSoltar" for="arquivo">
+        <div class="soltar-folha" aria-hidden="true">
+          <span></span><span></span><span></span><span class="curta"></span>
+          <i class="soltar-linha"></i>
+        </div>
+        <strong>Solte o PDF aqui</strong>
+        <small>Tabela de preços de fornecedor · até 4 MB</small>
+      </label>
+    </section>
+
+    <section class="passos">
+      <article>
+        <span class="passo-n">01</span>
+        <h3>A IA lê</h3>
+        <p>Texto do PDF, OCR na página escaneada e, com chave de API, o Claude lendo qualquer layout num formato fixo.</p>
+      </article>
+      <article>
+        <span class="passo-n">02</span>
+        <h3>As regras conferem</h3>
+        <p>Correções do fornecedor, ordem de preço entre grades, faixa de valor, duplicados e se todo código do PDF virou linha.</p>
+      </article>
+      <article>
+        <span class="passo-n vermelho">03</span>
+        <h3>A pessoa decide</h3>
+        <p>Só as exceções, com o motivo, a sugestão e o trecho do PDF marcado. Cada decisão fica registrada.</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- ===================================================== processando -->
+  <main id="telaProcesso" class="tela">
+    <section class="processo">
+      <div class="processo-paginas" id="miniaturas"></div>
+      <div class="processo-etapas">
+        <p class="sobretitulo" id="processoArquivo">Lendo</p>
+        <h2>Lendo a tabela</h2>
+        <ol id="etapas" class="etapas"></ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================== resultado -->
+  <main id="telaResultado" class="tela">
+    <section class="cabecalho-resultado">
+      <div>
+        <p class="sobretitulo" id="resArquivo"></p>
+        <h2 id="resFornecedor"></h2>
+        <p class="meta" id="resMeta"></p>
+      </div>
+      <div class="cabecalho-acoes">
+        <button class="btn btn-linha" data-acao="inicio">Nova tabela</button>
+        <button class="btn btn-preto" data-acao="baixar" id="btnBaixar">Baixar planilha</button>
+      </div>
+    </section>
+
+    <div id="avisos" class="faixa-aviso" hidden></div>
+    <section class="kpis" id="kpis"></section>
+
+    <nav class="abas" role="tablist">
+      <button role="tab" class="aba ativa" data-aba="fila">Fila de revisão <span class="contador" id="contFila"></span></button>
+      <button role="tab" class="aba" data-aba="documento">Documento</button>
+      <button role="tab" class="aba" data-aba="planilha">Planilha</button>
+      <button role="tab" class="aba" data-aba="condicoes">Condições e registro</button>
+    </nav>
+
+    <!-- fila -->
+    <section class="painel ativo" id="painelFila">
+      <aside class="fila-lista">
+        <div class="fila-progresso">
+          <div class="fila-progresso-txt"><strong id="filaFeitos">0</strong> de <span id="filaTotal">0</span> decididos</div>
+          <div class="barra"><i id="filaBarra"></i></div>
+        </div>
+        <ol id="listaCasos" class="casos"></ol>
+        <p class="dica-teclas">Atalhos: <kbd>A</kbd> aprovar · <kbd>C</kbd> corrigir · <kbd>F</kbd> fornecedor · <kbd>X</kbd> excluir · <kbd>↑</kbd><kbd>↓</kbd> navegar</p>
+      </aside>
+      <div class="caso" id="detalheCaso"></div>
+    </section>
+
+    <!-- documento -->
+    <section class="painel" id="painelDocumento">
+      <div class="doc-barra">
+        <div class="legenda">
+          <span><i class="lg ok"></i>Aprovado pelas regras</span>
+          <span><i class="lg rev"></i>Para revisar</span>
+          <span><i class="lg alta"></i>Bloqueia o cadastro</span>
+          <span><i class="lg feito"></i>Decidido por você</span>
+        </div>
+        <label class="chave"><input type="checkbox" id="mostrarLeitura" checked><span></span>Mostrar o que a máquina leu</label>
+      </div>
+      <div id="paginasDoc" class="paginas-doc"></div>
+    </section>
+
+    <!-- planilha -->
+    <section class="painel" id="painelPlanilha">
+      <div class="planilha-barra">
+        <input type="search" id="busca" placeholder="Buscar código, produto ou variação">
+        <div id="filtros" class="filtros"></div>
+      </div>
+      <div class="tabela-rolagem">
+        <table class="tabela">
+          <thead><tr>
+            <th>Código</th><th>Produto</th><th>Variação</th><th class="num">Preço</th>
+            <th>Status</th><th class="num">Pág.</th><th>Origem</th><th>Observação</th>
+          </tr></thead>
+          <tbody id="corpoTabela"></tbody>
+        </table>
+      </div>
+      <p class="nota-tabela">Passe o mouse numa linha para ver o trecho do PDF de onde o preço saiu. Clique para abrir no documento.</p>
+    </section>
+
+    <!-- condições -->
+    <section class="painel" id="painelCondicoes">
+      <div class="grade-condicoes">
+        <div>
+          <h3 class="titulo-bloco">Condições comerciais</h3>
+          <ul id="listaCondicoes" class="lista-limpa"></ul>
+          <h3 class="titulo-bloco">Grades de tecido</h3>
+          <dl id="listaGrades" class="grades"></dl>
+        </div>
+        <div>
+          <h3 class="titulo-bloco">Correções do fornecedor</h3>
+          <div id="listaErratas"></div>
+        </div>
+        <div>
+          <h3 class="titulo-bloco">Registro do processamento</h3>
+          <ol id="listaLog" class="log"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="previa" class="previa" hidden><canvas></canvas><small></small></div>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <footer class="rodape">
+    <span>A IA lê · as regras conferem · a pessoa decide</span>
+    <span>Protótipo para o case de Analista de IA e Automação de Processos</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

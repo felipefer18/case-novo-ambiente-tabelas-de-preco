@@ -45,6 +45,8 @@ class ItemPreco:
     texto_origem: str = ""
     confianca: float = 1.0
     alertas: list[Alerta] = field(default_factory=list)
+    caixa: list = field(default_factory=list)        # [x0, top, x1, bottom] do preço no PDF (pontos)
+    caixa_linha: list = field(default_factory=list)  # a linha inteira
 
     @property
     def chave(self) -> tuple[str, str]:

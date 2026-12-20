@@ -1,0 +1,8 @@
+docs
+saida
+tests
+.claude
+.streamlit
+*.pptx
+extrair.py
+requirements-dev.txt

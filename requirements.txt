@@ -1,9 +1,8 @@
+# Dependências da versão web (API na Vercel). Para rodar tudo localmente, com OCR e testes:
+#   pip install -r requirements-dev.txt
 pdfplumber==0.11.11
-pymupdf==2.3
-rapidocr-onnxruntime==1.4.4
 openpyxl==3.1.5
-pandas==3.1.2
-streamlit==1.68.0
+fastapi==0.168.3
+python-multipart==0.0.37
 anthropic==2.23.0
 python-dotenv==1.2.4
-pytest==9.2.0

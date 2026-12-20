@@ -7,8 +7,11 @@ funcionam igual para os dois.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pdfplumber
 
@@ -27,6 +30,7 @@ class Palavra:
     tamanho: float = 0.0
     riscada: bool = False
     confianca: float = 1.0
+    desvio: float = 0.0   # correção de inclinação aplicada (OCR); somar para voltar à imagem
 
     @property
     def cy(self) -> float:
@@ -86,16 +90,22 @@ def _motor_ocr():
 
 
 def _pagina_ocr(caminho: str, p, numero: int) -> Pagina:
-    import numpy as np
-    import pymupdf
-
-    doc = pymupdf.open(caminho)
-    pix = doc[numero - 1].get_pixmap(dpi=DPI_OCR)
-    png = pix.tobytes("png")
-    img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, pix.n)
-    if pix.n == 4:
-        img = img[:, :, :3]
-    resultado, _ = _motor_ocr()(img)
+    try:
+        motor = _motor_ocr()
+    except ImportError:
+        motor = None
+    if motor is None:
+        # sem o motor de OCR instalado (ex.: versão online): usa o OCR já feito para este arquivo
+        resultado = _ocr_em_cache(caminho, numero)
+        if resultado is None:
+            return Pagina(numero, p.width, p.height, [], "OCR indisponível", "")
+    else:
+        import numpy as np
+        img = np.array(p.to_image(resolution=DPI_OCR).original.convert("RGB"))
+        resultado, _ = motor(img)
+        resultado = [[[list(map(float, pt)) for pt in caixa], texto, float(conf)]
+                     for caixa, texto, conf in resultado or []]
+        _gravar_cache(caminho, numero, resultado)
     palavras = []
     for caixa, texto, conf in resultado or []:
         xs = [pt[0] for pt in caixa]
@@ -108,7 +118,28 @@ def _pagina_ocr(caminho: str, p, numero: int) -> Pagina:
     confs = [w.confianca for w in palavras] or [0.0]
     texto = "\n".join(w.texto for w in palavras)
     return Pagina(numero, p.width, p.height, palavras, "OCR", texto,
-                  confianca_media=sum(confs) / len(confs), imagem_png=png)
+                  confianca_media=sum(confs) / len(confs))
+
+
+CACHE_OCR = Path(__file__).resolve().parent / "cache_ocr"
+
+
+def _chave_cache(caminho: str, numero: int) -> Path:
+    h = hashlib.sha256(Path(caminho).read_bytes()).hexdigest()[:16]
+    return CACHE_OCR / f"{h}_p{numero}.json"
+
+
+def _ocr_em_cache(caminho: str, numero: int):
+    arq = _chave_cache(caminho, numero)
+    return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else None
+
+
+def _gravar_cache(caminho: str, numero: int, resultado) -> None:
+    try:
+        CACHE_OCR.mkdir(exist_ok=True)
+        _chave_cache(caminho, numero).write_text(json.dumps(resultado, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
 
 
 def _endireitar(palavras: list[Palavra]) -> None:
@@ -131,6 +162,7 @@ def _endireitar(palavras: list[Palavra]) -> None:
         d = a * (w.x0 + w.x1) / 2
         w.top -= d
         w.bottom -= d
+        w.desvio = d
 
 
 def _limpar_ocr(texto: str) -> str:
@@ -151,6 +183,15 @@ def agrupar_linhas(palavras: list[Palavra], tolerancia: float = 3.0) -> list[lis
         else:
             linhas.append([w])
     return [sorted(l, key=lambda w: w.x0) for l in linhas]
+
+
+def caixa_de(palavras) -> list:
+    """Retângulo que envolve as palavras, na posição da imagem original."""
+    ps = list(palavras)
+    if not ps:
+        return []
+    return [round(min(w.x0 for w in ps), 1), round(min(w.top + w.desvio for w in ps), 1),
+            round(max(w.x1 for w in ps), 1), round(max(w.bottom + w.desvio for w in ps), 1)]
 
 
 def texto_linha(linha: list[Palavra]) -> str:

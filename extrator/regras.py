@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .leitura import Pagina, Palavra, agrupar_linhas, texto_linha
+from .leitura import Pagina, Palavra, agrupar_linhas, caixa_de, texto_linha
 from .modelos import (ItemPreco, Errata, Tabela, OK, SOB_CONSULTA, INDISPONIVEL,
                       MEDIA, INFO, normalizar)
 
@@ -211,7 +211,7 @@ def ler_tabelas_em_grade(pagina: Pagina, categoria: str, contexto: Optional[dict
             if produto:
                 contexto.update(pagina=pagina.numero, codigo=m.group(1))
             contexto.update(categoria=categoria, produto=atual["produto"], descricao=descricao_ant)
-            _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao_ant)
+            _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao_ant, celulas, linha)
             continue
 
         if not atual:
@@ -230,7 +230,7 @@ def ler_tabelas_em_grade(pagina: Pagina, categoria: str, contexto: Optional[dict
         if tem_valor and tipos_presentes <= {"acabamento", "preco", "medidas"}:
             # continuação: outro acabamento do mesmo código (ex.: Travertino embaixo de Freijó)
             atual = dict(atual, linha=texto_linha(linha), conf=conf_linha)
-            _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao_ant)
+            _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao_ant, celulas, linha)
             continue
         # qualquer outra coisa (nota de rodapé, "continua na próxima página") encerra a tabela
         atual = {}
@@ -244,7 +244,7 @@ def colunas_anteriores_eram_outras(colunas: list[dict], contexto: dict) -> bool:
     return mudou
 
 
-def _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao):
+def _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao, celulas=None, linha=None):
     precos = [c for c in colunas if c["tipo"] == "preco"]
     acab = next((texto_de[c["nome"]] for c in colunas if c["tipo"] == "acabamento" and c["nome"] in texto_de), "")
     ocr = pagina.metodo == "OCR"
@@ -262,6 +262,11 @@ def _emitir_linha(atual, colunas, texto_de, itens, pagina, categoria, descricao)
             pagina=pagina.numero, metodo=pagina.metodo, texto_origem=atual["linha"],
             confianca=round(0.99 if not ocr else 0.9 * atual["conf"], 3),
         )
+        if linha:
+            item.caixa_linha = caixa_de(linha)
+            palavras_cel = (celulas or {}).get(c["nome"], [])
+            item.caixa = caixa_de(palavras_cel) or [round(c["x0"], 1), item.caixa_linha[1],
+                                                     round(c["x1"], 1), item.caixa_linha[3]]
         if incompleto:
             item.alertar("formato", INFO, f"Valor impresso sem centavos ('{bruto.strip()}'); normalizado para {valor:,.2f}.")
         if ocr:
@@ -355,6 +360,7 @@ def _ler_coluna_de_cards(linhas, pagina, categoria) -> list[ItemPreco]:
                 codigo=codigo, produto=produto, variacao=" · ".join(partes), preco=valor, status=status,
                 categoria=categoria, descricao=descricao, configuracao=config, revestimento=rotulo,
                 medidas=medidas, pagina=pagina.numero, metodo=pagina.metodo, texto_origem=t, confianca=0.99,
+                caixa=caixa_de(precos) or caixa_de(linha), caixa_linha=caixa_de(linha),
             )
             if incompleto:
                 item.alertar("formato", INFO, f"Valor impresso sem centavos ('{vigentes[-1].texto}'); "

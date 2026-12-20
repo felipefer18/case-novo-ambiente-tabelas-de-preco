@@ -1,0 +1,5 @@
+-r requirements.txt
+rapidocr-onnxruntime==1.4.4   # OCR local da página escaneada
+uvicorn==0.58.0               # servidor local: uvicorn api.index:app
+pytest==9.2.0
+httpx                         # TestClient da FastAPI

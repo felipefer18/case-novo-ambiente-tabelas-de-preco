@@ -34,6 +34,9 @@ def processar(caminho_pdf: str, modo: str = "auto", progresso=print) -> Tabela:
         tabela.codigos_no_documento |= set(regras.RE_CODIGO.findall(p.texto))
         extra = f" (confiança média do OCR {p.confianca_media:.0%})" if p.metodo == "OCR" else ""
         tabela.registrar("Leitura", f"Página {p.numero}: {p.metodo}, {len(p.palavras)} palavras{extra}.")
+        if p.metodo == "OCR indisponível":
+            tabela.registrar("Aviso", f"A página {p.numero} é escaneada e o OCR não está instalado nesta versão: "
+                                      "ela não foi lida. Rode localmente (com OCR) ou ative a IA para ler essa página.")
     progresso(f"PDF lido: {len(paginas)} páginas.")
 
     # capa e índice valem para os dois modos
@@ -85,7 +88,8 @@ def processar(caminho_pdf: str, modo: str = "auto", progresso=print) -> Tabela:
 
     tabela.erratas = regras.interpretar_correcoes(correcoes)
     faltando = validar(tabela)
-    tabela.itens.sort(key=lambda it: (it.pagina, _ordem_codigo(it.codigo)))
+    # ordem do documento: página, depois a ordem em que os leitores encontraram (ordenação estável)
+    tabela.itens.sort(key=lambda it: it.pagina)
     progresso(f"Validação concluída: {sum(it.revisar for it in tabela.itens)} linhas para revisar"
               + (f"; códigos não extraídos: {', '.join(faltando)}" if faltando else "."))
     return tabela
