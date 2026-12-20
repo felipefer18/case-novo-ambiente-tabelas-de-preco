@@ -44,14 +44,25 @@
           <label><input type="radio" name="modo" value="hibrido"> IA + regras</label>
         </div>
       </div>
-      <label class="soltar" id="zonaSoltar" for="arquivo">
-        <div class="soltar-folha" aria-hidden="true">
-          <span></span><span></span><span></span><span class="curta"></span>
-          <i class="soltar-linha"></i>
+      <div class="demo">
+        <div class="demo-cartao" id="demoCartao">
+          <div class="demo-barra">
+            <span class="demo-pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Case_IA_Tabela_de_Precos_Exemplo.pdf · p. 2</span>
+            <span class="demo-cont"><b id="demoCont">0</b> preços lidos</span>
+          </div>
+          <div class="demo-pagina" id="demoPagina"><i class="demo-varredura"></i></div>
+          <div class="demo-alerta" id="demoAlerta">
+            <span class="demo-alerta-sev">Alta</span>
+            <b>JAT-02 · Grade 2 · R$ 1.389,00</b>
+            <span>quebra a ordem das grades · provável R$ 13.890,00</span>
+          </div>
         </div>
-        <strong>Solte o PDF aqui</strong>
-        <small>Tabela de preços de fornecedor · até 4 MB</small>
-      </label>
+        <label class="soltar" id="zonaSoltar" for="arquivo">
+          <span class="soltar-icone" aria-hidden="true"></span>
+          <span><strong>Solte um PDF aqui</strong><small>ou clique para escolher · até 4 MB</small></span>
+        </label>
+      </div>
     </section>
 
     <section class="passos">
@@ -76,11 +87,19 @@
   <!-- ===================================================== processando -->
   <main id="telaProcesso" class="tela">
     <section class="processo">
-      <div class="processo-paginas" id="miniaturas"></div>
+      <div class="palco">
+        <div class="processo-paginas" id="miniaturas"></div>
+        <div class="palco-folha" id="palco"></div>
+      </div>
       <div class="processo-etapas">
         <p class="sobretitulo" id="processoArquivo">Lendo</p>
         <h2>Lendo a tabela</h2>
         <ol id="etapas" class="etapas"></ol>
+        <div class="ao-vivo">
+          <div class="ao-vivo-topo"><span>Planilha sendo montada</span><span><b id="contLinhas">0</b> linhas</span></div>
+          <ol id="linhasVivas" class="linhas-vivas"></ol>
+        </div>
+        <button class="pular" id="pular" type="button">Pular animação →</button>
       </div>
     </section>
   </main>
@@ -94,19 +113,21 @@
         <p class="meta" id="resMeta"></p>
       </div>
       <div class="cabecalho-acoes">
+        <button class="btn btn-linha" data-acao="tour"><span class="btn-play" aria-hidden="true"></span>Tour guiado</button>
         <button class="btn btn-linha" data-acao="inicio">Nova tabela</button>
         <button class="btn btn-preto" data-acao="baixar" id="btnBaixar">Baixar planilha</button>
       </div>
     </section>
 
     <div id="avisos" class="faixa-aviso" hidden></div>
-    <section class="kpis" id="kpis"></section>
+    <section class="painel-numeros" id="kpis"></section>
 
     <nav class="abas" role="tablist">
       <button role="tab" class="aba ativa" data-aba="fila">Fila de revisão <span class="contador" id="contFila"></span></button>
       <button role="tab" class="aba" data-aba="documento">Documento</button>
       <button role="tab" class="aba" data-aba="planilha">Planilha</button>
       <button role="tab" class="aba" data-aba="condicoes">Condições e registro</button>
+      <i class="aba-indicador" id="abaIndicador"></i>
     </nav>
 
     <!-- fila -->
@@ -131,7 +152,10 @@
           <span><i class="lg alta"></i>Bloqueia o cadastro</span>
           <span><i class="lg feito"></i>Decidido por você</span>
         </div>
-        <label class="chave"><input type="checkbox" id="mostrarLeitura" checked><span></span>Mostrar o que a máquina leu</label>
+        <div class="doc-controles">
+          <button class="btn btn-linha btn-comparar" id="comparar" type="button"><span class="ic-comparar" aria-hidden="true"></span>Comparar com o que a máquina entendeu</button>
+          <label class="chave"><input type="checkbox" id="mostrarLeitura" checked><span></span>Mostrar caixas</label>
+        </div>
       </div>
       <div id="paginasDoc" class="paginas-doc"></div>
     </section>
@@ -175,6 +199,13 @@
     </section>
   </main>
 
+  <div id="soltarTela" class="soltar-tela" hidden><div><span class="soltar-icone grande"></span><strong>Solte o PDF para ler</strong></div></div>
+  <div id="tourConvite" class="tour-convite" hidden>
+    <span class="tour-convite-n">30 s</span>
+    <div><strong>Primeira vez aqui?</strong><small>Um tour rápido mostra o que a máquina fez e onde você entra.</small></div>
+    <button class="btn btn-preto" data-acao="tour">Começar</button>
+    <button class="tour-fechar" data-acao="fechar-convite" aria-label="Fechar">×</button>
+  </div>
   <div id="previa" class="previa" hidden><canvas></canvas><small></small></div>
   <div id="aviso" class="aviso" role="status" hidden></div>
 

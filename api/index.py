@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -45,8 +46,10 @@ async def _pdf_temporario(arquivo: Optional[UploadFile], exemplo: bool) -> tuple
 
 def _rodar(caminho: str, nome: str, modo: str):
     log: list[str] = []
+    t0 = time.perf_counter()
     tabela = processar(caminho, modo, progresso=log.append)
     tabela.arquivo = nome
+    tabela.segundos = round(time.perf_counter() - t0, 1)
     return tabela
 
 
@@ -90,6 +93,7 @@ def _serializar(tabela) -> dict:
         "itens": itens, "casos": casos, "decisoes": DECISOES,
         "avisos": [m for e, m in tabela.log if e == "Aviso"],
         "ia": ia_disponivel(),
+        "segundos": getattr(tabela, "segundos", None),
         "resumo": {
             "linhas": total, "automaticas": auto, "pct": round(100 * auto / total) if total else 0,
             "revisar": total - auto, "casos": len(casos),

@@ -21,11 +21,13 @@ Este protótipo lê o PDF, monta uma planilha com **produto, variação e preço
 
 **Plataforma online:** _link da Vercel_ (abra e clique em "Usar o PDF do case")
 
-![Fila de revisão com o caso JAT-02](docs/img/04_caso_jat02.png)
+![Painel e fila de revisão com o caso JAT-02](docs/img/03_resultado.png)
 
-Vídeo de 50 s do fluxo completo: [`docs/demo_plataforma.mp4`](docs/demo_plataforma.mp4)
+Na plataforma: leitura ao vivo (os valores saem do PDF e entram na planilha), painel com rosca e categorias, fila de revisão com o PDF marcado na célula, correção que sobe a barra no lugar, comparação arrastável entre o PDF e o que a máquina entendeu, e um tour guiado de 30 s.
 
-Apresentação: [`docs/Apresentacao_Case_Novo_Ambiente.pptx`](docs/Apresentacao_Case_Novo_Ambiente.pptx) (gerada por `docs/gerar_apresentacao.js` + `docs/animar_apresentacao.py`, com notas do apresentador)
+Vídeo de 1 min do fluxo completo: [`docs/demo_plataforma.mp4`](docs/demo_plataforma.mp4)
+
+Apresentação: [`docs/Apresentacao_Case_Novo_Ambiente.pptx`](docs/Apresentacao_Case_Novo_Ambiente.pptx) (gerada por `docs/gerar_apresentacao.js` + `docs/animar_apresentacao.py`, com notas do apresentador; as fotos de ambiente foram geradas por IA para o case, não são da Novo Ambiente)
 
 Planilha gerada: [`saida/tabela_precos_oficina_modelo_moveis_n27.xlsx`](saida/tabela_precos_oficina_modelo_moveis_n27.xlsx)
 
